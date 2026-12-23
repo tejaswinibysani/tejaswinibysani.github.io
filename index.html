@@ -1,126 +1,558 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tax Saving Assistant</title>
+<meta name="claude:search" content="A mobile tax planner for Indian taxpayers, FY 2025-26. Compare Old and New regimes, track deductions and ask a simple help bot, with Telugu headings.">
 <style>
-body{font-family:Arial,sans-serif;background:#f0f4ff;margin:0;padding:15px}
-.card{background:white;border-radius:15px;padding:20px;max-width:600px;margin:auto;box-shadow:0 4px 15px rgba(0,0,0,0.1)}
-h1{text-align:center;color:#1a3a8f}
-h2{color:#1a3a8f}
-input{width:100%;padding:12px;font-size:18px;margin:10px 0;border:2px solid #ddd;border-radius:10px;box-sizing:border-box}
-button{padding:10px 15px;border:none;border-radius:20px;background:#e8ecff;color:#1a3a8f;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0}
-button.active{background:#1a3a8f;color:white}
-.calc{width:100%;background:#1a3a8f;color:white;padding:14px;font-size:18px;border-radius:10px}
-.result{background:#f8f9ff;border-radius:10px;padding:15px;margin-top:15px}
-.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
-.green{color:green;font-weight:bold}
-.tip{background:#fff8e1;padding:12px;border-radius:10px;margin:8px 0}
-.tabs{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-bottom:15px}
-.tab{padding:10px 14px}
-</style>
-</head>
-<body>
-<div class="card">
-<h1>Tax Saving Assistant</h1>
-<p style="text-align:center">Smart Tax Calculator for FY 2025-26</p>
-<div class="tabs">
-<button class="tab active" onclick="showTab('calc',this)">Calculate My Tax</button>
-<button class="tab" onclick="showTab('compare',this)">Old vs New</button>
-<button class="tab" onclick="showTab('tips',this)">Tax Saving Tips</button>
-<button class="tab" onclick="showTab('deduction',this)">Deduction Finder</button>
-</div>
-
-<div id="calc">
-<h2>Calculate My Tax</h2>
-<p>Annual Income</p>
-<input type="number" id="income" value="1000000" placeholder="Enter salary like 1200000">
-<p>Quick Select:</p>
-<button onclick="setIncome(600000,this)">₹6 Lakh</button>
-<button onclick="setIncome(1000000,this)">₹10 Lakh</button>
-<button onclick="setIncome(1200000,this)">₹12 Lakh Salary</button>
-<button onclick="setIncome(1500000,this)">₹15 Lakh</button>
-<button onclick="setIncome(2000000,this)">₹20 Lakh</button>
-<p>Deductions (80C + 80D + HRA)</p>
-<input type="number" id="ded" value="150000" placeholder="150000">
-<br><br>
-<button class="calc" onclick="calculate()">Calculate My Tax</button>
-<div id="output" class="result" style="display:none"></div>
-</div>
-
-<div id="compare" style="display:none">
-<h2>Old vs New Regime</h2>
-<p><b>New Regime:</b> Lower rates, no deductions needed, ₹0 tax up to ₹12 Lakh due to 87A rebate.</p>
-<p><b>Old Regime:</b> Higher rates, but you can save tax with 80C, 80D, HRA, Home Loan.</p>
-<p><b>Rule:</b> If your deductions are less than ₹4 Lakh, New Regime is usually better. If more, check Old Regime.</p>
-</div>
-
-<div id="tips" style="display:none">
-<h2>Tax Saving Tips</h2>
-<div class="tip">1. 80C - Invest up to ₹1.5 Lakh in PPF, ELSS, EPF</div>
-<div class="tip">2. 80D - Health Insurance up to ₹25,000</div>
-<div class="tip">3. HRA - Claim House Rent if you pay rent</div>
-<div class="tip">4. NPS - Extra ₹50,000 under 80CCD(1B)</div>
-<div class="tip">5. Home Loan Interest - Up to ₹2 Lakh under 24B</div>
-</div>
-
-<div id="deduction" style="display:none">
-<h2>Deduction Finder</h2>
-<p>Enter your total deductions above in Calculate tab, then calculate. Common deductions:</p>
-<p>80C: 1,50,000 | 80D: 25,000 | 80CCD NPS: 50,000 | HRA: As per rent | Home Loan: 2,00,000</p>
-</div>
-
-</div>
+:root{--bg:#FFFFFF;--card:#fff;--tx:#111111;--line:#e5e7eb;--te:#1ABC9C;box-sizing:border-box;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.dark{--bg:#0c1611;--card:#15231c;--tx:#eaf5ee;--line:#333d38;--te:#1ABC9C}
+.bot{position:fixed;right:max(10px,calc(50vw - 205px));bottom:calc(10px + env(safe-area-inset-bottom));border:0;background:0;padding:0;z-index:4}.eye{animation:blink 3s infinite;transform-box:fill-box;transform-origin:center}@keyframes blink{45%,55%{transform:scaleY(1)}50%{transform:scaleY(.1)}}.arm{animation:wave 1.5s infinite;transform-origin:46px 52px}@keyframes wave{50%{transform:rotate(-25deg)}}.say,.pop{position:fixed;right:max(10px,calc(50vw - 205px));bottom:calc(80px + env(safe-area-inset-bottom));background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 6px 20px #0003;z-index:3}.say{width:220px;font-size:12px;pointer-events:none;animation:fade 7s forwards}@keyframes fade{85%{opacity:1}100%{opacity:0;visibility:hidden}}.pop{width:min(340px,calc(100vw - 20px));max-height:60vh;overflow:auto}.sw{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 17%}.sw>div{flex:0 0 100%;scroll-snap-align:center}@media(hover:none){.arr{display:none}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}
+.app{max-width:430px;margin:auto;min-height:100vh;background:var(--bg);color:var(--tx);padding-bottom:120px}
+header{position:sticky;top:env(safe-area-inset-top);background:#2E86DE;color:#fff;padding:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:2}
+header b{flex:1;cursor:pointer}button{font:inherit;cursor:pointer}
+.pill{border:1px solid #90c2ee;background:0;color:inherit;border-radius:20px;padding:3px 8px;font-size:12px}.on{background:#fff;color:#2E86DE}
+main{padding:12px}h2{margin:16px 0 8px;font-size:18px;text-transform:uppercase}.card h2 small{color:inherit!important}h2 small{display:block;color:var(--te);text-transform:none;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 4px 12px #0000000d;overflow-x:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{border:0;border-radius:16px;color:#fff;text-align:left;padding:14px;min-height:110px;font-weight:700}.tile i{font-size:28px;display:block;font-style:normal}.tile small{display:block;font-weight:400}
+label{display:block;margin-top:10px;font-weight:600}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #b8c5d6;background:var(--card);color:var(--tx);font:inherit}
+.btn{width:100%;border:0;border-radius:14px;padding:12px;color:#fff;font-weight:700;background:#2E86DE;margin-top:12px}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden;margin:5px 0}.bar div{height:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.tag{display:inline-block;border:1px solid var(--te);color:var(--te);border-radius:20px;padding:2px 9px;margin:3px;font-size:12px}
+.fab{position:fixed;right:max(16px,calc(50vw - 200px));bottom:calc(16px + env(safe-area-inset-bottom));border:0;border-radius:30px;background:#1ABC9C;color:#fff;padding:14px 18px;font-size:18px}
+:root{--nv:#2E86DE}.dark{--nv:#bfdbfe}
+.lbl{font-size:11px;font-weight:700;letter-spacing:1px;color:#6b7280;text-transform:uppercase}.big{font-size:30px;font-weight:800}.nv{color:var(--nv);font-weight:800}.sub{color:#6b7280}.win{background:#E8F5E9;color:#1ABC9C;font-weight:800;border-radius:20px;padding:4px 12px;display:inline-block}.save{color:#F39C12;font-weight:800;font-size:20px}
+:root{--te:#2E86DE!important}.app{padding-bottom:90px!important}
+.hl,.lbl{background:#E3F2FD;color:#111;box-decoration-break:clone;padding:1px 6px;border-radius:4px}.lbl{display:table;margin-bottom:8px;border-bottom:2px solid #2E86DE;text-transform:uppercase}.sh{background:#FFF8E1;color:#2E86DE;font-weight:700;padding:1px 6px}
+.pill{border-color:#2E86DE;background:#fff;color:#2E86DE;margin:2px}.pill.on{background:#2E86DE!important;color:#fff!important}header .pill{background:0;color:#fff;border-color:#fff}header .pill.on{background:#fff!important;color:#2E86DE!important}
+input:focus,select:focus{outline:2px solid #2E86DE}.btn,td,th,p,h2,h3{overflow-wrap:anywhere;white-space:normal}
+.zb th{background:#2E86DE;color:#fff}.zb tr:nth-child(odd) td{background:#8881}.zb td:first-child b,.slab td+td{color:#2E86DE;font-weight:700}
+.meter{height:16px;border-radius:9px;background:#2E86DE;overflow:hidden}.meter div{height:100%;background:#9ca3af;transition:width 1s}
+.say{pointer-events:auto!important;background:#fff!important;color:#111!important;animation:fade 4s forwards!important}
+:root{--bg:#F8FAF8!important;--card:#fff!important;--tx:#14231c!important;--line:#cfe3d6!important;--te:#1E8449!important;--nv:#2E86DE}
+.app.dark{--bg:#0c1611!important;--card:#15231c!important;--tx:#eaf5ee!important;--line:#2b4236!important;--te:#1E8449!important;--nv:#1E8449}
+.hl,.lbl,.sh{background:none!important;color:var(--tx)!important;border:0;padding:0}
+.pill{background:var(--card)!important;color:var(--tx)!important;border-color:#1E8449}header .pill{background:0!important;color:#fff!important}header .pill.on{background:#fff!important;color:#2E86DE!important}.pill.on{background:#2E86DE!important;color:#fff!important}
+.btn{background:linear-gradient(135deg,#2E86DE,#2E86DE)!important}header{background:#2E86DE!important}h2{text-transform:uppercase}.tag{color:var(--te)}
+nav{flex-basis:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}nav .pill{font-size:11px}
+.win{background:#dcfce7!important;color:#2E86DE!important}
+:root,.app.dark{--te:#2E86DE!important;--nv:#2E86DE!important}header{background:#2E86DE!important;font-weight:700}.btn{background:#2E86DE!important}.win{background:#1E8449!important;color:#fff!important;padding:8px 12px;border-radius:12px}
+.lbl{display:none!important}
+header{background:#2E86DE!important}nav{display:flex!important;flex-wrap:wrap;justify-content:center}header nav button.pill.pill{background:transparent!important;border:0!important;color:#fff!important;font-size:12px;padding:3px 6px}header nav button.on.on{text-decoration:underline;font-weight:700}
+.ban{display:flex;align-items:center;gap:8px;background:#EAF2FF;color:#14376b;border-radius:16px;padding:14px}.ban small{color:#5D6D7E}.ttl{font-size:25px;font-weight:800;line-height:1.2;margin-bottom:6px}.ban svg{flex:none}
+.grid{margin-top:10px}.hc,.ask{display:flex;align-items:center;gap:8px;border:0;border-radius:16px;padding:14px 10px;text-align:left;color:#fff;font-weight:700}.hc{min-height:92px}.hc i,.ask i{font-style:normal;font-size:28px}.hc span,.ask span{flex:1}.hc small,.ask small{display:block;font-weight:400;font-size:12px}.hc em,.ask em{font-style:normal;font-size:26px}
+.ask{width:100%;margin-top:10px;background:#EAF4FF;color:#111}.ask i{background:#2E86DE;border-radius:50%;width:48px;height:48px;line-height:48px;text-align:center}.ask small{color:#5D6D7E}.ask b{background:#1E8449;color:#fff;border-radius:20px;padding:3px 10px}
+footer{text-align:center;color:#6b7280;font-size:12px;margin-top:14px}footer button{border:0;background:0;color:inherit;font-size:12px}
+.dark .ban,.dark .ask{background:#1b2a44;color:#eef2f7}.dark .ban small,.dark .ask small{color:#cbd5e1}
+header nav{display:grid!important;grid-template-columns:repeat(4,auto)}.app:has(footer) .bot{position:static;display:block;margin:6px 10px 0 auto}
+header>.pill.pill{background:#fff!important;color:#2E86DE!important;border-color:#fff}header>.pill.on.on{font-weight:800;box-shadow:0 0 0 2px #14376b}.ttl{color:#14376b}.dark .ttl{color:#fff}
+.amt{font-weight:800;font-size:18px;color:var(--tx)}.hd{font-weight:800;font-size:18px}.n{font-weight:400;font-size:14px;color:#5D6D7E}
+.bx{border-radius:14px;padding:12px;margin:10px 0;font-weight:800;border:2px solid}.warn{background:#FDEDEC;border-color:#E74C3C;color:#E74C3C}.okb{background:#EAFAF1;border-color:#1E8449;color:#1E8449}.tipy{background:#FEF9E7;border-color:#FEF9E7;color:#111}
+.left{display:inline-block;background:#FDEDEC;color:#E74C3C;font-weight:800;font-size:16px;border-radius:8px;padding:2px 8px}.saveb{background:#EAFAF1;color:#1E8449;font-weight:800;font-size:20px;border-radius:10px;padding:8px 12px}
+main.p-rep h3{font-weight:800;font-size:18px}main.p-rep h3.zero{color:#1E8449;font-size:22px}main.p-rep td:nth-child(2),main.p-rep td:nth-child(4){font-weight:800;font-size:15px}main.p-rep p{font-weight:400;font-size:14px}
+.sw h2{font-weight:800}.sw .card{font-weight:400;font-size:14px}.sw .sa{font-weight:800;font-size:18px}.sw b{font-weight:400}.sw b.sa{font-weight:800}
+main.p-prof label{font-weight:800;font-size:16px;color:var(--tx)}main.p-prof input,main.p-prof select{font-weight:700;font-size:16px;color:var(--tx)}main.p-prof input.inc{color:#1E8449}main.p-prof .btn{font-weight:800}main.p-prof .card .btn:last-child{background:#E74C3C!important;color:#fff!important}
+.rg{border:2px solid #9ca3af;border-radius:16px;padding:14px;margin:10px 0;color:#111;text-align:center}.rg b{font-weight:800}.ro{background:#F2F3F4}.rn{background:#EAF2FF;border-color:#2E86DE}.rv{font-size:30px;font-weight:800;color:#2E86DE}
+.ys{background:#1E8449;color:#fff;font-weight:800;font-size:18px;text-align:center;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 6px 16px #0003}
+.yb{background:#FEF9E7;border:2px solid #F1C40F;color:#111;font-weight:700;border-radius:14px;padding:12px;margin:10px 0}
+.tr,.tg{display:inline-block;font-weight:800;border-radius:8px;padding:3px 8px}.tr{background:#FDEDEC;color:#E74C3C}.tg{background:#EAFAF1;color:#1E8449}
+.os{background:#FEF9E7;border:2px solid #F39C12;color:#F39C12;font-weight:800;font-size:20px;border-radius:12px;padding:10px;margin:8px 0}.od{background:#FDEDEC;color:#E74C3C;font-weight:800;border-radius:12px;padding:10px;margin:8px 0}
+.ch{font-size:24px!important;font-weight:800;background:#FEF9E7;color:#111;border:2px solid #000;border-radius:12px;padding:10px}.ch small{color:#2E86DE!important}
+main.p-calc label{background:#F2F3F4;color:#111;font-weight:800;font-size:17px;border-radius:12px;padding:8px}main.p-calc label input,main.p-calc label select{font-weight:400;margin-top:4px}
+.og{background:#EAFAF1;color:#1E8449;font-weight:800;border-radius:12px;padding:10px;margin:8px 0}
+.bf{color:#1E8449;font-weight:800;font-size:20px;text-align:center;margin:12px 0}
+header{padding:8px 10px!important;flex-wrap:wrap;gap:4px!important}header .pill{padding:2px 7px}header nav{display:flex!important;flex-direction:column;flex-basis:100%;max-height:60vh;overflow:auto}nav .mi{background:none;border:0;border-top:1px solid #fff4;color:#fff;text-align:left;padding:9px 4px}h2,h3,.card,.rg,.ys,.yb,.os,.od,.og,.bx{scroll-margin-top:90px}main{padding-top:16px!important}
+.fy{background:#FEF9E7;border:2px solid #F1C40F;border-radius:14px;color:#111;padding:10px;margin:0 0 10px;font-weight:800}.fy select{margin-top:6px;background:#fff!important;color:#111;font-size:14px;font-weight:400}.fy small{display:block;font-weight:400;margin-top:4px}
+.sticky{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:auto;background:#0f2a44;color:#fff;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;z-index:3}.app{padding-bottom:130px!important}.mask{position:fixed;inset:0;background:#0008;z-index:6;display:flex;align-items:center;justify-content:center;padding:14px}.modal{background:var(--card);color:var(--tx);border-radius:16px;padding:14px;width:100%;max-width:400px;max-height:90vh;overflow:auto}.fy small{display:block;font-weight:400}
+.fin{border-top:6px solid;background:var(--bg)!important}.dark .fin{background:var(--card)!important}.ct{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;font-size:17px;font-weight:800}.lis{font-size:13px;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vs>div{color:#fff;border-radius:14px;padding:10px;text-align:center}.vs big{display:block;font-size:24px;font-weight:800;margin-top:6px}.vs span,.vs em{display:block;font-size:12px;font-style:normal}
+.car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.mini{flex:0 0 62%;scroll-snap-align:start;color:#fff;border-radius:16px;padding:16px;text-align:center}.mini b{display:block;font-size:22px}.mini span{display:block;font-size:13px;margin:4px 0}.mini em{display:inline-block;background:#fff;color:#111;border-radius:20px;padding:4px 12px;font-style:normal;font-weight:800}
+summary{font-weight:800;font-size:17px;cursor:pointer}.toast{position:fixed;left:12px;right:12px;bottom:16px;max-width:400px;margin:auto;background:#111;color:#fff;border-radius:12px;padding:12px;z-index:8;font-size:14px}
+</style></head><body><div id="r"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-function showTab(id,btn){
-document.getElementById('calc').style.display='none';
-document.getElementById('compare').style.display='none';
-document.getElementById('tips').style.display='none';
-document.getElementById('deduction').style.display='none';
-document.getElementById(id).style.display='block';
-var tabs=document.querySelectorAll('.tab');
-tabs.forEach(function(t){t.classList.remove('active')});
-btn.classList.add('active');
-}
-function setIncome(v,btn){
-document.getElementById('income').value=v;
-calculate();
-}
-function calcNew(income){
-let tax=0;
-if(income<=400000) tax=0;
-else if(income<=800000) tax=(income-400000)*0.05;
-else if(income<=1200000) tax=20000+(income-800000)*0.10;
-else if(income<=1600000) tax=60000+(income-1200000)*0.15;
-else if(income<=2000000) tax=120000+(income-1600000)*0.20;
-else if(income<=2400000) tax=200000+(income-2000000)*0.25;
-else tax=300000+(income-2400000)*0.30;
-if(income<=1200000) tax=0;
-return Math.round(tax);
-}
-function calcOld(income,ded){
-let taxable=Math.max(0,income-75000-ded);
-let tax=0;
-if(taxable<=250000) tax=0;
-else if(taxable<=500000) tax=(taxable-250000)*0.05;
-else if(taxable<=1000000) tax=12500+(taxable-500000)*0.20;
-else tax=112500+(taxable-1000000)*0.30;
-if(taxable<=500000) tax=0;
-return Math.round(tax);
-}
-function calculate(){
-let income=Number(document.getElementById('income').value||0);
-let ded=Number(document.getElementById('ded').value||0);
-let newTax=calcNew(income);
-let oldTax=calcOld(income,ded);
-let save=Math.max(0,oldTax-newTax);
-let best=newTax<=oldTax ? 'New Regime is Better for You' : 'Old Regime is Better for You';
-let out=document.getElementById('output');
-out.style.display='block';
-out.innerHTML='<h3>Your Tax Result</h3><div class="row"><span>Old Regime Tax</span><b>₹'+oldTax.toLocaleString('en-IN')+'</b></div><div class="row"><span>New Regime Tax</span><b>₹'+newTax.toLocaleString('en-IN')+'</b></div><div class="row"><span>You Save</span><b class="green">₹'+save.toLocaleString('en-IN')+'</b></div><p><b>'+best+'</b></p><p>Why is New Tax ₹0 up to 12 Lakh? Because of 87A Rebate.</p>';
-}
-calculate();
+const S=React.useState;let VOICES=[];
+if(window.speechSynthesis){const lv=()=>{VOICES=window.speechSynthesis.getVoices()};lv();window.speechSynthesis.onvoiceschanged=lv}let LG='en',PG='home';
+const P={'🧮':'M5 2h14v20H5zM8 6h8M8 11h1M12 11h1M16 11h0M8 15h1M12 15h1M8 19h5M16 15v4','💡':'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12c1 1 1 2 1 4h6c0-2 0-3 1-4a7 7 0 0 0-4-12','⚖':'M12 3v18M7 21h10M4 7h16M4 7l-3 7h6zM20 7l-3 7h6z','🔍':'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14M15 15l6 6','📊':'M4 21V10M12 21V3M20 21v-7','👤':'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c0-4 4-7 8-7s8 3 8 7','📚':'M12 6C9 3 4 4 3 4v15c3-1 6 0 9 2 3-2 6-3 9-2V4c-1 0-6-1-9 2v15','🤖':'M5 8h14v12H5zM12 8V3M9 13h0M15 13h0M9 17h6','💰':'M3 6h18v14H3zM3 10h18M16 15h1','🏠':'M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6','🏥':'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z','📈':'M3 17l6-6 4 4 8-9M15 6h6v6','🎓':'M2 9l10-5 10 5-10 5zM6 11v6c3 3 9 3 12 0v-6','✅':'M4 12l5 5L20 6','➡':'M4 12h16M14 6l6 6-6 6','🌙':'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10','☀':'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M19 5l-1 1M6 18l-1 1','🔊':'M4 9h4l5-5v16l-5-5H4zM17 9q3 3 0 6','💾':'M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6','📄':'M6 2h9l4 4v16H6zM9 12h7M9 16h7'};
+Object.assign(P,{'⏹':'M6 6h12v12H6z','📅':'M4 5h16v16H4zM4 10h16M8 2v5M16 2v5','🏡':P['🏠'],'🏦':'M3 9l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 21h18','💼':'M3 8h18v12H3zM9 8V4h6v4','🏪':P['🏠'],'🌾':P['💰'],'🧾':P['📄'],'📜':P['📄'],'🆕':P['📄'],'📋':P['📄']});
+const D={};`Home|హోమ్|होम
+Calculate My Tax|నా పన్ను లెక్కించండి|मेरा टैक्स गिनें
+CALCULATE MY TAX|నా పన్ను లెక్కించండి|मेरा टैक्स गिनें
+Tax Saving Tips|పన్ను ఆదా సలహాలు|टैक्स बचत सुझाव
+TAX SAVING TIPS|పన్ను ఆదా సలహాలు|टैक्स बचत सुझाव
+Old vs New|పాత vs కొత్త|पुराना vs नया
+OLD VS NEW|పాత vs కొత్త|पुराना vs नया
+Deduction Finder|మినహాయింపులు|कटौती खोजें
+My Tax Reports|నా పన్ను నివేదికలు|मेरी टैक्स रिपोर्ट
+Learn Tax Basics|పన్ను పాఠాలు|टैक्स की बुनियाद
+Profile|ప్రొఫైల్|प्रोफ़ाइल
+Smart|స్మార్ట్|स्मार्ट
+Tax Planning|పన్ను ప్రణాళిక|टैक्स योजना
+Starts Here|ఇక్కడ మొదలు|यहाँ से शुरू
+Ask AI Tax Assistant|AI పన్ను సహాయకుడిని అడగండి|AI टैक्स सहायक से पूछें
+Income (yearly salary)|ఆదాయం (సంవత్సర జీతం)|आय (सालाना वेतन)
+Other income (rent, business profit)|ఇతర ఆదాయం (అద్దె, వ్యాపారం)|अन्य आय (किराया, व्यापार)
+Savings / deposit interest|పొదుపు / డిపాజిట్ వడ్డీ|बचत / जमा ब्याज
+Age group|వయస్సు|आयु वर्ग
+Below 60|60 లోపు|60 से कम
+Senior (60–79)|సీనియర్ (60–79)|वरिष्ठ (60–79)
+Super senior (80+)|80 పైన|80 से ऊपर
+Deductions: 80C|మినహాయింపులు: 80C|कटौती: 80C
+Deductions: 80D (own cover)|80D (సొంత బీమా)|80D (अपना बीमा)
+HRA exempt amount (not total rent)|HRA మినహాయింపు (మొత్తం అద్దె కాదు)|HRA छूट (कुल किराया नहीं)
+Deductions: home loan interest|గృహ రుణ వడ్డీ|गृह ऋण ब्याज
+Salary|జీతం|वेतन
+Rent / Business|అద్దె / వ్యాపారం|किराया / व्यापार
+Interest|వడ్డీ|ब्याज
+# Lakh Salary|# లక్షల జీతం|# लाख वेतन
+EXPECTED TAX (@ Regime)|అంచనా పన్ను (@ విధానం)|अनुमानित टैक्स (@ व्यवस्था)
+Current tax: #|ప్రస్తుత పన్ను: #|वर्तमान टैक्स: #
+After full 80C + 80D: #|పూర్తి 80C + 80D తర్వాత: #|पूरे 80C + 80D के बाद: #
+Saved by better regime:|మంచి విధానంతో ఆదా:|बेहतर व्यवस्था से बचत:
+Proof needed: Yes|రుజువులు అవసరం: అవును|प्रमाण चाहिए: हाँ
+Proof needed: Very little|రుజువులు: చాలా తక్కువ|प्रमाण: बहुत कम
+Extra money you could keep: #|అదనంగా మిగిలే డబ్బు: #|अतिरिक्त बचत: #
+You Save #|మీ ఆదా #|आपकी बचत #
+You Save # in @ Regime|@ విధానంలో మీ ఆదా #|@ व्यवस्था में बचत #
+Old Regime Tax: #|పాత విధానం పన్ను: #|पुरानी व्यवस्था टैक्स: #
+New Regime Tax: #|కొత్త విధానం పన్ను: #|नई व्यवस्था टैक्स: #
+Why is Tax ₹0 in New Regime? Because of|కొత్త విధానంలో పన్ను ఎందుకు సున్నా? కారణం|नई व्यवस्था में टैक्स शून्य क्यों? कारण
+87A Rebate|87A రిబేట్|87A रिबेट
+, Tax becomes|, పన్ను|, टैक्स
+Why is Tax ₹0 in New Regime? Because of 87A Rebate, Tax becomes ₹0!|87A రిబేట్ వల్ల కొత్త విధానంలో పన్ను సున్నా!|87A रिबेट से नई व्यवस्था में टैक्स शून्य!
+AI Suggestion:|AI సలహా:|AI सुझाव:
+Stay in|కొనసాగండి:|बने रहें:
+New Regime|కొత్త విధానం|नई व्यवस्था
+. Do not invest only to save tax!|. పన్ను కోసం మాత్రమే పెట్టుబడి పెట్టకండి!|. केवल टैक्स के लिए निवेश न करें!
+Old Regime is cheaper. Keep proof of deductions.|పాత విధానం తక్కువ. రుజువులు ఉంచుకోండి.|पुरानी व्यवस्था सस्ती है। प्रमाण रखें।
+Save to My Reports|నివేదికల్లో భద్రపరచండి|रिपोर्ट में सहेजें
+Old Regime|పాత విధానం|पुरानी व्यवस्था
+Taxable income #|పన్ను పడే ఆదాయం #|कर योग्य आय #
+Best for You: @ Regime|మీకు ఉత్తమం: @ విధానం|आपके लिए बेहतर: @ व्यवस्था
+Item|అంశం|विवरण
+Old|పాత|पुराना
+New|కొత్త|नया
+Tax|పన్ను|टैक्स
+Taxable income|పన్ను పడే ఆదాయం|कर योग्य आय
+Standard deduction|ప్రామాణిక మినహాయింపు|मानक कटौती
+Save Tax with Best Tips! Maximum Saving in Old Regime at|పాత విధానంలో గరిష్ఠ ఆదా, స్లాబ్|पुरानी व्यवस्था में अधिकतम बचत, स्लैब
+Slab!|స్లాబ్|स्लैब
+Deduct: #|మినహాయింపు: #|कटौती: #
+Save up to: #|గరిష్ఠ ఆదా: #|अधिकतम बचत: #
+Old regime|పాత విధానం|पुरानी व्यवस्था
+Home Loan|గృహ రుణం|गृह ऋण
+Education|విద్య|शिक्षा
+Health insurance|ఆరోగ్య బీమా|स्वास्थ्य बीमा
+For rent payers|అద్దె కట్టేవారికి|किराया देने वालों के लिए
+Keep rent receipts|అద్దె రసీదులు ఉంచండి|किराया रसीद रखें
+Own house|సొంత ఇల్లు|अपना घर
+# remaining in 80C|80C లో # మిగిలింది|80C में # बाकी
+# remaining|# మిగిలింది|# बाकी
+@ Regime better, Tax #|@ విధానం మేలు, పన్ను #|@ व्यवस्था बेहतर, टैक्स #
+Use PPF or ELSS only if you choose the Old Regime|పాత విధానం ఎంచుకుంటేనే PPF/ELSS వాడండి|पुरानी व्यवस्था चुनें तभी PPF/ELSS लें
+You entered #|మీరు # నమోదు చేశారు|आपने # भरा
+Interest on own house|సొంత ఇంటి వడ్డీ|अपने घर का ब्याज
+Savings interest|పొదుపు వడ్డీ|बचत ब्याज
+Savings & FD interest|పొదుపు & FD వడ్డీ|बचत और FD ब्याज
+Self & Spouse (Senior Citizen limit: #)|మీరు & జీవిత భాగస్వామి (సీనియర్ పరిమితి: #)|आप और जीवनसाथी (वरिष्ठ सीमा: #)
+Self • Family (parents have a separate limit)|మీరు • కుటుంబం (తల్లిదండ్రులకు వేరే పరిమితి)|आप • परिवार (माता-पिता की अलग सीमा)
+Expected tax|అంచనా పన్ను|अनुमानित टैक्स
+Saved|ఆదా|बचत
+Deduction score|మినహాయింపు స్కోరు|कटौती स्कोर
+Risk index|రిస్క్|जोखिम
+Low|తక్కువ|कम
+Your income is #. @ regime is better. Tax is #.|మీ ఆదాయం #. @ విధానం మేలు. పన్ను #.|आपकी आय #. @ व्यवस्था बेहतर. टैक्स #.
+Date|తేదీ|तारीख
+Income|ఆదాయం|आय
+Regime|విధానం|व्यवस्था
+Listen to Summary|సారాంశం వినండి|सारांश सुनें
+No reports yet. Calculate and save one.|ఇంకా నివేదికలు లేవు.|अभी कोई रिपोर्ट नहीं।
+← Home|← హోమ్|← होम
+Calculate HRA|HRA లెక్కించండి|HRA गिनें
+Basic salary + DA (yearly)|బేసిక్ + DA (సంవత్సరానికి)|मूल वेतन + DA (सालाना)
+Employer NPS (included in salary)|యజమాని NPS (జీతంలో కలిపి)|नियोक्ता NPS (वेतन में शामिल)
+TDS already deducted|ఇప్పటికే కట్ అయిన TDS|पहले कटा TDS
+Savings + FD interest (80TTB, up to #)|పొదుపు + FD వడ్డీ (80TTB, # వరకు)|बचत + FD ब्याज (80TTB, # तक)
+Savings interest only (80TTA, up to #)|పొదుపు ఖాతా వడ్డీ (80TTA, # వరకు)|बचत खाता ब्याज (80TTA, # तक)
+80D health insurance (limit #)|80D ఆరోగ్య బీమా (పరిమితి #)|80D स्वास्थ्य बीमा (सीमा #)
+Documents to keep|ఉంచుకోవాల్సిన పత్రాలు|रखने योग्य दस्तावेज़
+80C investment receipts|80C పెట్టుబడి రసీదులు|80C निवेश रसीदें
+80D medical policy receipts|80D బీమా రసీదులు|80D बीमा रसीदें
+Rent receipts|అద్దె రసీదులు|किराया रसीदें
+Landlord PAN|ఇంటి యజమాని PAN|मकान मालिक का PAN
+Home loan interest certificate|గృహ రుణ వడ్డీ సర్టిఫికెట్|गृह ऋण ब्याज प्रमाणपत्र
+Bank interest certificate|బ్యాంక్ వడ్డీ సర్టిఫికెట్|बैंक ब्याज प्रमाणपत्र
+Net tax payable|కట్టాల్సిన పన్ను|देय टैक्स
+Refund due|రావాల్సిన రిఫండ్|मिलने वाला रिफंड
+Advance tax schedule|అడ్వాన్స్ ట్యాక్స్ తేదీలు|अग्रिम कर तिथियाँ
+Date passed|తేదీ దాటింది|तारीख निकल गई
+Totals are cumulative. Missed instalments attract interest.|మొత్తాలు కలిపినవి. తప్పితే వడ్డీ పడుతుంది.|राशि संचयी है। चूकने पर ब्याज लगता है।
+Seniors without business income need not pay advance tax.|వ్యాపార ఆదాయం లేని సీనియర్లకు అడ్వాన్స్ ట్యాక్స్ అవసరం లేదు.|बिना व्यापार आय वाले वरिष्ठों को अग्रिम कर नहीं।
+View breakdown|వివరాలు చూడండి|विवरण देखें
+Basic salary (yearly)|బేసిక్ జీతం (సంవత్సరానికి)|मूल वेतन (सालाना)
+DA (yearly)|DA (సంవత్సరానికి)|DA (सालाना)
+HRA received (yearly)|పొందిన HRA|मिला HRA
+Annual rent paid|కట్టిన సంవత్సర అద్దె|सालाना किराया
+Metro city|మెట్రో నగరం|मेट्रो शहर
+Use this amount|ఈ మొత్తం వాడండి|यह राशि लें
+Close|మూసివేయి|बंद करें
+Regular due date, ITR-1/2:|సాధారణ గడువు, ITR-1/2:|नियमित तिथि, ITR-1/2:
+Non-audit ITR-3/4:|ఆడిట్ లేని ITR-3/4:|बिना ऑडिट ITR-3/4:
+Belated return:|ఆలస్య రిటర్న్:|विलंबित रिटर्न:
+Revised return:|సవరించిన రిటర్న్:|संशोधित रिटर्न:
+Filing after the regular due date generally loses the option to choose the Old Regime.|గడువు తర్వాత దాఖలు చేస్తే సాధారణంగా పాత విధానం ఎంచుకోలేరు.|नियत तिथि के बाद भरने पर आमतौर पर पुरानी व्यवस्था नहीं चुन सकते।
+Employer NPS 80CCD(2)|యజమాని NPS 80CCD(2)|नियोक्ता NPS 80CCD(2)
+87A rebate does not apply to special-rate capital gains. Marginal relief applies just above #.|ప్రత్యేక రేటు క్యాపిటల్ గెయిన్స్‌కు 87A వర్తించదు. # కొంచెం పైన మార్జినల్ రిలీఫ్ ఉంటుంది.|विशेष दर वाले पूंजीगत लाभ पर 87A लागू नहीं। # से थोड़ा ऊपर मार्जिनल राहत मिलती है।
+Download PDF Report|PDF రిపోర్ట్ డౌన్‌లోడ్|PDF रिपोर्ट डाउनलोड
+How can I reduce my tax further?|నా పన్ను ఇంకా ఎలా తగ్గించాలి?|मैं टैक्स और कैसे घटाऊँ?
+Explain my 87A rebate|నా 87A రిబేట్ వివరించండి|मेरा 87A रिबेट समझाएँ
+Old vs New breakdown|పాత vs కొత్త వివరాలు|पुराना vs नया विवरण
+Send|పంపండి|भेजें
+Thinking...|ఆలోచిస్తోంది...|सोच रहा है...
+AI answers can be wrong. Check before filing.|AI తప్పు చెప్పవచ్చు. దాఖలు ముందు సరిచూడండి.|AI गलत हो सकता है। भरने से पहले जाँचें।
+Your income, age group and tax figures are sent to Claude AI to answer.|జవాబు కోసం మీ ఆదాయం, వయస్సు, పన్ను వివరాలు Claude AIకి వెళ్తాయి.|जवाब के लिए आपकी आय, आयु और टैक्स विवरण Claude AI को भेजे जाते हैं।
+Select Financial Year:|ఆర్థిక సంవత్సరం ఎంచుకోండి:|वित्त वर्ष चुनें:
+Financial Year: FY 2025-26 (AY 2026-27) - ITR Filing Year|ఆర్థిక సంవత్సరం: 2025-26 (AY 2026-27) - ITR దాఖలు సంవత్సరం|वित्त वर्ष: 2025-26 (AY 2026-27) - ITR भरने का वर्ष
+Financial Year: FY 2026-27 - Current Year|ఆర్థిక సంవత్సరం: 2026-27 - ప్రస్తుత సంవత్సరం|वित्त वर्ष: 2026-27 - चालू वर्ष
+FY 2025-26 (ITR Filing Year)|FY 2025-26 (ITR దాఖలు సంవత్సరం)|FY 2025-26 (ITR भरने का वर्ष)
+FY 2026-27 (Current Year)|FY 2026-27 (ప్రస్తుత సంవత్సరం)|FY 2026-27 (चालू वर्ष)
+FY 2025-26 (1 Apr 2025 to 31 Mar 2026) - For ITR Filing Now|FY 2025-26 (1 ఏప్రిల్ 2025 - 31 మార్చి 2026) - ఇప్పుడు ITR కోసం|FY 2025-26 (1 अप्रैल 2025 - 31 मार्च 2026) - अभी ITR के लिए
+FY 2026-27 (1 Apr 2026 to 31 Mar 2027) - Current Year|FY 2026-27 (1 ఏప్రిల్ 2026 - 31 మార్చి 2027) - ప్రస్తుతం|FY 2026-27 (1 अप्रैल 2026 - 31 मार्च 2027) - चालू वर्ष
+Belated ITR last date: 31 December 2026|ఆలస్య ITR చివరి తేదీ: 31 డిసెంబర్ 2026|विलंबित ITR की अंतिम तिथि: 31 दिसंबर 2026
+Same tax slabs as FY 2025-26|FY 2025-26 స్లాబ్‌లే|स्लैब FY 2025-26 जैसे ही
+Deduction finder|మినహాయింపులు|कटौती खोजें
+My tax reports|నా పన్ను నివేదికలు|मेरी टैक्स रिपोर्ट
+ELSS (market risk)|ELSS (మార్కెట్ రిస్క్)|ELSS (बाज़ार जोखिम)
+# for seniors|సీనియర్లకు #|वरिष्ठों के लिए #
+Over and above 80C|80Cకి అదనంగా|80C के अलावा
+Bank certificate needed|బ్యాంక్ సర్టిఫికెట్ అవసరం|बैंक प्रमाणपत्र ज़रूरी
+Interest only|వడ్డీ మాత్రమే|केवल ब्याज
+Up to 8 years|8 ఏళ్ల వరకు|8 साल तक
+Savings account interest|పొదుపు ఖాతా వడ్డీ|बचत खाते का ब्याज
+Below 60 years|60 ఏళ్ల లోపు|60 साल से कम
+Deduct: based on rent|మినహాయింపు: అద్దె బట్టి|कटौती: किराए के अनुसार
+Deduct: all interest|మినహాయింపు: మొత్తం వడ్డీ|कटौती: पूरा ब्याज
+Save up to: depends on slab|ఆదా: స్లాబ్ బట్టి|बचत: स्लैब के अनुसार
+Above ₹10L|₹10L పైన|₹10L से ऊपर
+Above ₹24L|₹24L పైన|₹24L से ऊपर
+Above #L|#L పైన|#L से ऊपर
+Extra|అదనంగా|अतिरिक्त
+Entered|నమోదు|दर्ज
+80CCD(1B) • Retirement|80CCD(1B) • రిటైర్మెంట్|80CCD(1B) • रिटायरमेंट
+Rent Receipt • Metro • Agreement|అద్దె రసీదు • మెట్రో • ఒప్పందం|किराया रसीद • मेट्रो • अनुबंध
+Education Loan|విద్యా రుణం|शिक्षा ऋण
+Full interest is deductible (Old Regime, up to 8 years)|మొత్తం వడ్డీకి మినహాయింపు (పాత విధానం, 8 ఏళ్ల వరకు)|पूरे ब्याज पर कटौती (पुरानी व्यवस्था, 8 साल तक)
+For PDF: use the page menu, Export → PDF.|PDF కోసం: పేజీ మెనూలో Export → PDF.|PDF के लिए: पेज मेन्यू में Export → PDF.
+Learn Tax Basics|పన్ను పాఠాలు|टैक्स की बुनियाद
+Standard Deduction: ₹75,000 New, ₹50,000 Old|స్టాండర్డ్ డిడక్షన్: కొత్త ₹75,000, పాత ₹50,000|मानक कटौती: नई ₹75,000, पुरानी ₹50,000
+Zero tax in New Regime: taxable income up to ₹12 lakh, or salary up to ₹12.75 lakh|కొత్త విధానంలో సున్నా పన్ను: పన్ను ఆదాయం ₹12 లక్షలు, జీతం ₹12.75 లక్షల వరకు|नई व्यवस्था में शून्य टैक्स: कर योग्य आय ₹12 लाख या वेतन ₹12.75 लाख तक
+Zero tax in Old Regime: taxable income up to ₹5 lakh|పాత విధానంలో సున్నా పన్ను: ₹5 లక్షల వరకు|पुरानी व्यवस्था में शून्य टैक्स: ₹5 लाख तक
+Old Regime has higher rates and more deductions. New Regime is the default.|పాత విధానంలో రేట్లు, మినహాయింపులు ఎక్కువ. కొత్తది డిఫాల్ట్.|पुरानी में दरें और कटौतियाँ ज़्यादा। नई डिफ़ॉल्ट है।
+Tax Slabs|పన్ను శ్లాబ్‌లు|टैक्स स्लैब
+New Regime: 0-4L Nil, 4-8L 5%, 8-12L 10%, 12-16L 15%, 16-20L 20%, 20-24L 25%, above 24L 30%|కొత్త విధానం: 0-4L సున్నా, 4-8L 5%, 8-12L 10%, 12-16L 15%, 16-20L 20%, 20-24L 25%, 24L పైన 30%|नई व्यवस्था: 0-4L शून्य, 4-8L 5%, 8-12L 10%, 12-16L 15%, 16-20L 20%, 20-24L 25%, 24L से ऊपर 30%
+Below 60|60 లోపు|60 से कम
+Senior 60–79|సీనియర్ 60–79|वरिष्ठ 60–79
+Super Senior 80+|సూపర్ సీనియర్ 80+|अति वरिष्ठ 80+
+Old Regime basic exemption:|పాత విధానం ప్రాథమిక మినహాయింపు:|पुरानी व्यवस्था की मूल छूट:
+₹2.5 lakh|₹2.5 లక్షలు|₹2.5 लाख
+₹3 lakh|₹3 లక్షలు|₹3 लाख
+₹5 lakh|₹5 లక్షలు|₹5 लाख
+Then 20% up to ₹10 lakh and 30% above. Cess 4% extra.|తర్వాత ₹10 లక్షల వరకు 20%, పైన 30%. సెస్ 4%.|फिर ₹10 लाख तक 20%, ऊपर 30%। उपकर 4%।
+Then 5% up to ₹5 lakh, 20% up to ₹10 lakh and 30% above. Cess 4% extra.|తర్వాత ₹5 లక్షల వరకు 5%, ₹10 లక్షల వరకు 20%, పైన 30%. సెస్ 4%.|फिर ₹5 लाख तक 5%, ₹10 लाख तक 20%, ऊपर 30%। उपकर 4%।
+Deductions (Old Regime)|మినహాయింపులు (పాత విధానం)|कटौतियाँ (पुरानी व्यवस्था)
+80C: PPF, ELSS, LIC up to ₹1.5 lakh|80C: PPF, ELSS, LIC ₹1.5 లక్షల వరకు|80C: PPF, ELSS, LIC ₹1.5 लाख तक
+80D: health insurance up to ₹50,000|80D: ఆరోగ్య బీమా ₹50,000 వరకు|80D: स्वास्थ्य बीमा ₹50,000 तक
+80D: health insurance up to ₹25,000|80D: ఆరోగ్య బీమా ₹25,000 వరకు|80D: स्वास्थ्य बीमा ₹25,000 तक
+80TTB: savings and FD interest up to ₹50,000|80TTB: పొదుపు, FD వడ్డీ ₹50,000 వరకు|80TTB: बचत और FD ब्याज ₹50,000 तक
+80TTA: savings interest up to ₹10,000|80TTA: పొదుపు వడ్డీ ₹10,000 వరకు|80TTA: बचत ब्याज ₹10,000 तक
+HRA: part of house rent allowance is tax free|HRA: ఇంటి అద్దె భత్యంలో కొంత పన్ను రహితం|HRA: मकान किराया भत्ते का कुछ हिस्सा कर-मुक्त
+Home loan: own house interest up to ₹2 lakh|గృహ రుణం: సొంత ఇంటి వడ్డీ ₹2 లక్షల వరకు|गृह ऋण: अपने घर का ब्याज ₹2 लाख तक
+Slab Visualizer|శ్లాబ్ చిత్రం|स्लैब चित्र
+Move the slider to choose taxable income.|పన్ను ఆదాయం ఎంచుకోవడానికి స్లైడర్ జరపండి.|कर योग्य आय चुनने के लिए स्लाइडर खिसकाएँ।
+Tax with 4% cess:|4% సెస్‌తో పన్ను:|4% उपकर सहित टैक्स:
+Rebate (Sec 87A / 156) makes this tax ₹0|రిబేట్ (సెక్షన్ 87A / 156) వల్ల పన్ను ₹0|रिबेट (धारा 87A / 156) से टैक्स ₹0
+Marginal relief reduces your tax|మార్జినల్ రిలీఫ్ మీ పన్ను తగ్గిస్తుంది|मार्जिनल राहत आपका टैक्स घटाती है
+Which Regime Suits You?|మీకు ఏ విధానం సరిపోతుంది?|आपके लिए कौन सी व्यवस्था?
+Do you pay house rent and get HRA?|మీరు అద్దె కట్టి HRA పొందుతున్నారా?|क्या आप किराया देते हैं और HRA पाते हैं?
+Do you pay home loan interest?|గృహ రుణ వడ్డీ కడుతున్నారా?|क्या आप गृह ऋण ब्याज देते हैं?
+Do your 80C and 80D investments exceed ₹1,50,000?|80C, 80D పెట్టుబడులు ₹1,50,000 దాటాయా?|क्या 80C और 80D निवेश ₹1,50,000 से ज़्यादा हैं?
+Yes|అవును|हाँ
+No|కాదు|नहीं
+Check the Old Regime. Your deductions may save tax.|పాత విధానం చూడండి. పన్ను ఆదా కావచ్చు.|पुरानी व्यवस्था देखें। टैक्स बच सकता है।
+The New Regime is likely better for you.|మీకు కొత్త విధానం మేలు కావచ్చు.|आपके लिए नई व्यवस्था बेहतर हो सकती है।
+This is a rough guide. Compare with your real numbers.|ఇది అంచనా మాత్రమే. మీ లెక్కలతో పోల్చండి.|यह मोटा अनुमान है। अपने आंकड़ों से तुलना करें।
+Try in Calculator →|కాలిక్యులేటర్‌లో చూడండి →|कैलकुलेटर में आज़माएँ →
+New Tax Law Terms (2026–27)|కొత్త పన్ను చట్ట పదాలు (2026–27)|नए कर कानून के शब्द (2026–27)
+Previous Year and Assessment Year → Tax Year|Previous Year, Assessment Year → Tax Year (పన్ను సంవత్సరం)|Previous Year, Assessment Year → Tax Year (कर वर्ष)
+Section 80C → Section 123|సెక్షన్ 80C → 123|धारा 80C → 123
+Section 80D → Section 126|సెక్షన్ 80D → 126|धारा 80D → 126
+Section 80TTA and 80TTB → Section 153|సెక్షన్ 80TTA, 80TTB → 153|धारा 80TTA, 80TTB → 153
+Section 87A → Section 156|సెక్షన్ 87A → 156|धारा 87A → 156
+Section 115BAC → Section 202|సెక్షన్ 115BAC → 202|धारा 115BAC → 202
+Form 16 → Form 130|ఫారం 16 → ఫారం 130|फ़ॉर्म 16 → फ़ॉर्म 130
+FY 2025-26 returns still use the old terms.|FY 2025-26 రిటర్న్‌లకు పాత పదాలే.|FY 2025-26 रिटर्न में पुराने शब्द ही।
+Tap a word to learn|పదం నొక్కి నేర్చుకోండి|शब्द दबाकर सीखें
+TDS|TDS|TDS
+Cess|సెస్|उपकर
+Form 16|ఫారం 16|फ़ॉर्म 16
+Rebate|రిబేట్|रिबेट
+Marginal Relief|మార్జినల్ రిలీఫ్|मार्जिनल राहत
+Tax Deducted at Source is tax cut before money reaches you.|డబ్బు మీకు చేరకముందే కట్ చేసే పన్ను TDS.|पैसा मिलने से पहले कटने वाला टैक्स TDS है।
+It is adjusted against your final tax.|ఇది మీ తుది పన్నులో సర్దుబాటు అవుతుంది.|यह अंतिम टैक्स में समायोजित होता है।
+Cess is an extra 4% charged on your income tax.|సెస్ అంటే పన్నుపై అదనంగా 4%.|उपकर टैक्स पर अतिरिक्त 4% है।
+It funds health and education.|ఇది ఆరోగ్యం, విద్యకు వెళ్తుంది.|यह स्वास्थ्य और शिक्षा के लिए है।
+Form 16 is the salary TDS certificate from your employer.|ఫారం 16 యజమాని ఇచ్చే జీతం TDS సర్టిఫికెట్.|फ़ॉर्म 16 नियोक्ता का वेतन TDS प्रमाणपत्र है।
+From Tax Year 2026-27 it is called Form 130.|Tax Year 2026-27 నుండి దీని పేరు ఫారం 130.|Tax Year 2026-27 से इसे फ़ॉर्म 130 कहते हैं।
+A rebate reduces the tax you owe.|రిబేట్ మీరు కట్టాల్సిన పన్నును తగ్గిస్తుంది.|रिबेट देय टैक्स घटाता है।
+In the New Regime it can make tax zero up to ₹12 lakh taxable income.|కొత్త విధానంలో ₹12 లక్షల పన్ను ఆదాయం వరకు పన్ను సున్నా.|नई व्यवस्था में ₹12 लाख कर योग्य आय तक टैक्स शून्य।
+It applies when income is slightly above ₹12 lakh.|ఆదాయం ₹12 లక్షలకు కొంచెం పైన ఉంటే వర్తిస్తుంది.|आय ₹12 लाख से थोड़ी ऊपर हो तब लागू।
+Tax cannot exceed the amount earned above ₹12 lakh.|₹12 లక్షల పైన సంపాదించిన మొత్తం కంటే పన్ను ఎక్కువ ఉండదు.|टैक्स ₹12 लाख से ऊपर की कमाई से अधिक नहीं होता।
+Types of Income|ఆదాయ రకాలు|आय के प्रकार
+Salary: monthly pay from a job|జీతం: ఉద్యోగ నెల జీతం|वेतन: नौकरी का मासिक वेतन
+House property: rent income|ఇంటి ఆస్తి: అద్దె ఆదాయం|मकान संपत्ति: किराया आय
+Business: self-employed or shop profit|వ్యాపారం: స్వయం ఉపాధి లేదా దుకాణ లాభం|व्यापार: स्वरोज़गार या दुकान का लाभ
+Capital gains: profit from selling land or shares (not calculated here)|మూలధన లాభం: భూమి, షేర్ల అమ్మకం లాభం (ఇక్కడ లెక్కించము)|पूंजीगत लाभ: ज़मीन या शेयर बेचने का लाभ (यहाँ गणना नहीं)
+Other: bank interest|ఇతరం: బ్యాంక్ వడ్డీ|अन्य: बैंक ब्याज
+Listen|వినండి|सुनें
+Stop|ఆపు|रोकें
+More Basics|మరిన్ని పాఠాలు|और बुनियादी बातें
+Std. Deduction|స్టాండర్డ్ డిడక్షన్|मानक कटौती
+Tax-free up to|పన్ను లేని పరిమితి|कर-मुक्त सीमा
+Fewer deductions|తక్కువ మినహాయింపులు|कम कटौतियाँ
++ 80C / 80D / HRA|+ 80C / 80D / HRA|+ 80C / 80D / HRA
+Limits are taxable income.|పరిమితులు పన్ను పడే ఆదాయానికి.|सीमाएँ कर योग्य आय की हैं।
+Swipe to see more →|మరిన్ని చూడటానికి స్వైప్ చేయండి →|और देखने के लिए स्वाइप करें →
+New Regime: Standard Deduction ₹75,000, tax-free up to ₹12 lakh|కొత్త విధానం: స్టాండర్డ్ డిడక్షన్ ₹75,000, ₹12 లక్షల వరకు పన్ను లేదు|नई व्यवस्था: मानक कटौती ₹75,000, ₹12 लाख तक कर-मुक्त
+Old Regime: Standard Deduction ₹50,000, tax-free up to ₹5 lakh, plus 80C, 80D and HRA|పాత విధానం: స్టాండర్డ్ డిడక్షన్ ₹50,000, ₹5 లక్షల వరకు పన్ను లేదు, 80C, 80D, HRA|पुरानी व्यवस्था: मानक कटौती ₹50,000, ₹5 लाख तक कर-मुक्त, 80C, 80D, HRA
+PPF, ELSS, LIC|PPF, ELSS, LIC|PPF, ELSS, LIC
+Health insurance|ఆరోగ్య బీమా|स्वास्थ्य बीमा
+Savings + FD interest|పొదుపు + FD వడ్డీ|बचत + FD ब्याज
+Own house interest|సొంత ఇంటి వడ్డీ|अपने घर का ब्याज
+Based on rent|అద్దె బట్టి|किराए के अनुसार
+₹1.5 lakh|₹1.5 లక్షలు|₹1.5 लाख
+₹2 lakh|₹2 లక్షలు|₹2 लाख
+This browser blocks audio. Open the page in Chrome or Safari.|ఈ బ్రౌజర్ ఆడియోను అడ్డుకుంటోంది. Chrome లేదా Safariలో తెరవండి.|यह ब्राउज़र ऑडियो रोकता है। Chrome या Safari में खोलें।
+No voice for this language on this phone. Playing in English.|ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు. ఇంగ్లీష్‌లో వినిపిస్తుంది.|इस फ़ोन में हिंदी आवाज़ नहीं है। अंग्रेज़ी में सुनाया जा रहा है।`.split('\n').forEach(l=>{const[e,te,hi]=l.split('|');D[e]={te,hi}});
+const W={Old:{te:'పాత',hi:'पुरानी'},New:{te:'కొత్త',hi:'नई'}};
+function tr(x){if(LG=='en')return x;const k=x.trim();if(!k)return x;if(D[k])return x.replace(k,D[k][LG]);const n=[],w=[];const key=k.replace(/₹[\d,]+/g,m=>{n.push(m);return'#'}).replace(/\b(Old|New|old|new)(?= [Rr]egime)/g,m=>{w.push(m[0].toUpperCase()+m.slice(1));return'@'}).replace(/ regime/g,' regime');let i0=0;const k1=k.replace(/₹[\d,]+/g,'#');if(D[k1])return x.replace(k,D[k1][LG].replace(/#/g,()=>n[i0++]));const hit=D[key];if(!hit)return x;let i=0,j=0;return x.replace(k,hit[LG].replace(/#/g,()=>n[i++]).replace(/@/g,()=>W[w[j++]][LG]))}
+const EM=/(\p{Extended_Pictographic}\uFE0F?)/u;
+const Ic=e=>React.createElement('svg',{viewBox:'0 0 24 24',width:'1.2em',height:'1.2em',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round',style:{verticalAlign:'-.2em'},'aria-hidden':true},React.createElement('path',{d:P[e]||P['📄']}));
+function walk(c){if(Array.isArray(c))return c.map(walk);if(typeof c!='string'||PG=='prof')return c;if(!EM.test(c))return tr(c);return React.createElement(React.Fragment,null,...c.split(EM).map((x,i)=>i%2?Ic(x.replace('\uFE0F','')):tr(x)))}
+const h=(t,p,...c)=>React.createElement(t,p,...c.map(walk));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const R=n=>'₹'+Math.round(n).toLocaleString('en-IN'),min=Math.min,max=Math.max;
+function slab(x,s){let t=0,p=0;for(const[u,r]of s){t+=max(0,min(x,u)-p)*r;p=u}return t}
+function sur(x,neu){return x>5e7?(neu?.25:.37):x>2e7?.25:x>1e7?.15:x>5e6?.1:0}
+function lim(d){const s=d.age>0;return{c:150000,d:s?50000:25000,t:s?50000:10000,l:200000}}
+function calc(d){const L=lim(d),gross=d.sal+d.oth+d.int,std=n=>min(d.sal,n);
+const nI=max(0,gross-std(75000)-min(d.nps||0,.14*(d.basic||0)));
+let n=slab(nI,[[4e5,0],[8e5,.05],[12e5,.1],[16e5,.15],[2e6,.2],[24e5,.25],[Infinity,.3]]);
+const nb=n;if(nI<=12e5)n=0;else n=min(n,nI-12e5);
+const oI=max(0,gross-std(50000)-min(d.nps||0,.1*(d.basic||0))-min(d.c,L.c)-min(d.d,L.d)-min(d.int,L.t)-d.hra-min(d.loan,L.l));
+const free=[250000,300000,500000][d.age];
+let o=slab(oI,[[free,0],[max(free,5e5),.05],[1e6,.2],[Infinity,.3]]);
+if(oI<=5e5)o=max(0,o-12500);
+return{nI,oI,nb,n:n*(1+sur(nI,1))*1.04,o:o*(1+sur(oI))*1.04}}
+const SKILL=[['Generative AI','Large Language Models (LLMs)','AI Solution Design'],['Prompt Engineering','Natural Language Processing (NLP)','Critical Thinking'],['Google Cloud Platform (GCP)','Vertex AI','Cloud Computing'],['Python Programming','Machine Learning'],['AI Ethics and Governance','Problem Solving']];
+const NAV=[['calc','🧮','Calculate My Tax','నా పన్ను లెక్కించు','मेरा टैक्स','#1E8449'],['tips','💡','Tax Saving Tips','పన్ను ఆదా సలహాలు','बचत सुझाव','#1ABC9C'],['comp','⚖️','Old vs New','పాత vs కొత్త','पुराना vs नया','#2E86DE'],['ded','🔎','Deduction Finder','మినహాయింపులు','कटौती खोजें','#E74C3C'],['rep','📊','My Tax Reports','నా రిపోర్టులు','मेरी रिपोर्ट','#8E44AD'],['chat','🤖','Talk with AI','AI తో మాట్లాడండి','AI से पूछें','#2E86DE'],['prof','👤','Profile','ప్రొఫైల్','प्रोफ़ाइल','#5D6D7E'],['learn','📚','Learn Tax Basics','పన్ను పాఠాలు','टैक्स सीखें','#F39C12']];
+const QA={'How to save tax?':['First compare both regimes. In Old, use 80C and 80D.','ముందు రెండు పద్ధతులు పోల్చండి.'],'What is 80C?':['₹1,50,000 a year for PPF, ELSS, LIC etc. Old regime only.','80C పరిమితి సంవత్సరానికి ₹1,50,000.'],'Old vs New which is better?':['Few deductions: New often wins. Large deductions: check Old. Use the calculator.','కాలిక్యులేటర్ వాడి పోల్చండి.'],'Low Tax Tips':['Salary up to ₹12,75,000 with no other income pays zero tax in the New regime.','₹12.75 లక్షల జీతం వరకు కొత్త పద్ధతిలో పన్ను సున్నా.']};
+try{localStorage.removeItem('ph')}catch(e){}
+function App(){
+const[pg,go]=S('home'),[lg,setL]=S('en'),[dark,setD]=S(false),[d,setData]=S(()=>load('d',{sal:1000000,oth:0,int:0,age:0,c:90000,d:0,hra:0,loan:0}));
+const[user,setU]=S(()=>load('u',null)),[hist,setH]=S(()=>load('h',[])),[msg,setM]=S([]),[q,setQ]=S(''),[f,setF]=S(()=>load('u',{}));
+LG=lg;PG=pg;
+React.useEffect(()=>()=>{window.speechSynthesis&&window.speechSynthesis.cancel();setSpk('');setTst('')},[pg,lg]);
+const set=(k,v)=>{const x={...d,[k]:v};setData(x);save('d',x)};
+const r=calc(d),L=lim(d),best=r.n<=r.o?'New':'Old',tax=min(r.n,r.o),diff=Math.abs(r.n-r.o);
+[fy,setFy]=S('2025-26'),[ag,setAg]=S(0),[inc,setInc]=S(1200000),[qz,setQz]=S([]),[jg,setJg]=S(''),[spk,setSpk]=S(''),[tst,setTst]=S(''),[hm,setHm]=S(false),[hv,setHv]=S({}),[tip,setTip]=S(''),[busy,setBz]=S(false),[note,setNote]=S(''),[mn,setMn]=S(false),[sl,setSl]=S(0),[ft,setFt]=S(-1),[ty,setTy]=S(0),[nb,setNb]=S(''),[open,setOpen]=S(''),[op,setOp]=S(false),Head=(en,te,hi)=>h('h2',null,pg=='prof'?[en,lg!='en'&&h('small',{key:1},lg=='hi'&&hi?hi:te)]:lg=='te'?te:lg=='hi'&&hi?hi:en);
+const card=(...c)=>h('div',{className:'card'},...c);
+const tags=()=>null;
+const bar=(v,m,c)=>h('div',{className:'bar'},h('div',{style:{width:(m?min(100,v/m*100):0)+'%',background:c}}));
+const btn=(t,te,fn,st)=>h('button',{className:'btn',style:st,onClick:fn},t,pg=='prof'&&lg!='en'&&h('div',null,te));
+const field=(k,t,type='number')=>h('label',{key:k},t,h('input',{type,value:f[k]||'',onChange:e=>setF({...f,[k]:e.target.value})}));
+const num=(k,t)=>h('label',{key:k},t,h('input',{type:'text',inputMode:'numeric',value:d[k]?d[k].toLocaleString('en-IN'):'',onChange:e=>set(k,+e.target.value.replace(/\D/g,''))}));
+const sel=(t,val,opts,fn)=>h('label',null,t,h('select',{value:val,onChange:e=>fn(e.target.value)},opts.map((o,i)=>h('option',{key:i,value:Array.isArray(o)?o[0]:o},Array.isArray(o)?o[1]:o))));
+const compare=()=>card(h('h3',{style:{color:'var(--te)'}},diff<1?'Both regimes: same tax':`💡 You save ${R(diff)} in ${best} Regime`),
+[['Old',r.o,r.oI,'#F39C12'],['New',r.n,r.nI,'#2E86DE']].map(([n,t,i,c])=>h('div',{key:n},h('b',null,n+' Regime: '+R(t)),h('div',null,'Taxable income '+R(i)),bar(t,max(r.o,r.n),c))));
+const grad=(a,b)=>({background:`linear-gradient(135deg,${a},${b})`,color:'#fff',border:0});
+const box=(st,...c)=>h('div',{className:'card',style:st},...c);
+const light=bg=>({background:bg,color:'#14231c'});
+const amt=v=>h('span',{className:'amt'},R(v));
+const tracker=()=>[['80C',d.c,L.c,'PPF • ELSS • LIC'],['80D',d.d,L.d,d.age?'Self & Spouse (Senior Citizen limit: ₹50,000)':'Self • Family (parents have a separate limit)'],[d.age?'80TTB':'80TTA',d.int,L.t,d.age?'Savings & FD interest':'Savings interest'],['Home Loan',d.loan,L.l,'Interest on own house']].map(([n,u,m,t])=>card(h('div',{className:'hd'},n),h('div',{className:'n'},t),h('div',null,amt(min(u,m)),' / ',amt(m)),!u&&h('div',{className:'n'},'You entered ₹0'),bar(u,m,'#2E86DE'),h('span',{className:'left'},R(max(0,m-u))+' remaining')));
+const tips=()=>{const list=[['Invest in PPF / ELSS','c',L.c,'80C'],['Buy health insurance','d',L.d,'80D']].map(([t,k,m,s])=>{const add=max(0,m-d[k]),gain=tax-min(r.n,calc({...d,[k]:d[k]+add}).o);return add&&gain>=1?card(h('b',null,`💡 ${t}: ${R(add)} more, save ${R(gain)}`),h('div',null,`How it works? ${s} lowers your taxable income in the Old regime.`)):null}).filter(Boolean);return list.length?list:card('👍 Extra 80C / 80D spending will not lower your tax now. Do not invest only to save tax.')};
+const ask=t=>{if(!t.trim())return;const s=t.toLowerCase(),k=QA[t]?t:s.includes('80c')?'What is 80C?':/low|zero/.test(s)?'Low Tax Tips':/old|new/.test(s)?'Old vs New which is better?':/save/.test(s)?'How to save tax?':null;setM([...msg,[t,k?QA[k]:['I know only basic questions. Tap a button below.','కింది బటన్ నొక్కండి.']]]);setQ('')};
+const net=tax-(d.tds||0),Y=+fy.slice(0,4);
+const bs=(hv.b||0)+(hv.da||0),ex=max(0,min(hv.hr||0,(hv.rent||0)-.1*bs,(hv.m?.5:.4)*bs));
+const after=min(r.n,calc({...d,c:L.c,d:L.d}).o);
+const why=r.n==0&&r.nI>0&&h('p',{key:'why'},'Why is Tax ₹0 in New Regime? Because of 87A Rebate, Tax becomes ₹0!');
+const pdf=async()=>{try{const doc=new window.jspdf.jsPDF({format:'a4'}),m=n=>'Rs. '+Math.round(n).toLocaleString('en-IN');let y=20;[['Tax Saving Assistant - Report'],['FY '+fy+' | '+new Date().toLocaleDateString('en-IN')],['Total income: '+m(d.sal+d.oth+d.int)],['Old Regime tax: '+m(r.o)],['New Regime tax: '+m(r.n)],['Better: '+best+' Regime, saving '+m(diff)],['TDS deducted: '+m(d.tds||0)],[(net>=0?'Net payable: ':'Refund due: ')+m(Math.abs(net))],['80C used: '+m(min(d.c,L.c))+' of '+m(L.c)],['80D used: '+m(min(d.d,L.d))+' of '+m(L.d)],['Estimate only. Verify before filing.']].forEach(([t],i)=>{doc.setFontSize(i?12:18);doc.text(t,15,y);y+=10});const dl=window.claude&&await window.claude.use('downloads');if(dl)await dl.save({filename:'tax-report.pdf',data:doc.output('blob')});else doc.save('tax-report.pdf');setNote('')}catch(e){setNote('PDF could not be saved. Please try again.')}};
+const summary=`Your income is ${R(d.sal+d.oth+d.int)}. ${best} regime is better. Tax is ${R(tax)}.`;
+let body;
+if(pg=='home'){const sub=(a,b,c)=>lg=='te'?b:lg=='hi'?c:a;
+const art=h('svg',{width:120,height:130,viewBox:'0 0 120 130','aria-label':'Tax clipboard'},h('path',{d:'M8 120Q0 95 22 98Q28 118 8 120M112 118Q122 92 98 96Q92 116 112 118',fill:'#1E8449'}),h('rect',{x:22,y:14,width:72,height:100,rx:8,fill:'#14376b'}),h('rect',{x:30,y:24,width:56,height:82,rx:3,fill:'#2E86DE'}),h('rect',{x:44,y:8,width:28,height:14,rx:5,fill:'#5D6D7E'}),h('text',{x:58,y:48,textAnchor:'middle',fontSize:20,fontWeight:800,fill:'#fff'},'TAX'),h('path',{d:'M38 58h40M38 68h40M38 78h24',stroke:'#cbd5e1',strokeWidth:4}),h('path',{d:'M84 36l20 7v14q-3 16-20 22q-17-6-20-22V43z',fill:'#1E8449'}),h('path',{d:'M75 56l7 7 12-13',stroke:'#fff',strokeWidth:4,fill:'none'}),h('rect',{x:10,y:74,width:32,height:40,rx:5,fill:'#5D6D7E'}),h('rect',{x:14,y:78,width:24,height:9,fill:'#EAF2FF'}),h('path',{d:'M17 94h4m5 0h4m4 0h2M17 103h4m5 0h4m4 0h2',stroke:'#fff',strokeWidth:4}),[0,1,2].map(n=>h('ellipse',{key:n,cx:88,cy:112-n*8,rx:17,ry:6,fill:'#F39C12',stroke:'#fff'})));
+body=[h('div',{key:'b',className:'ban'},h('div',null,h('div',{className:'ttl'},'Smart',h('br'),h('span',{style:{color:'#1E8449'}},'Tax Planning'),h('br'),'Starts Here'),h('small',null,sub('Calculate, Compare and Save Your Taxes with Ease!','మీ పన్ను లెక్కించండి, పోల్చండి, ఆదా చేయండి!','टैक्स गिनें, तुलना करें और बचाएँ!'))),art),
+h('div',{key:'g',className:'grid'},[['calc','🧮','Calculate My Tax','#1E8449','Know your exact tax','మీ పన్ను తెలుసుకోండి','अपना टैक्स जानें'],['tips','💡','Tax Saving Tips','#1ABC9C','Save more, live better','ఎక్కువ ఆదా చేయండి','ज़्यादा बचाएँ'],['comp','⚖️','Old vs New','#2E86DE','Compare Tax Regimes','పన్ను పద్ధతులు పోల్చండి','टैक्स व्यवस्था की तुलना'],['ded','🔍','Deduction Finder','#E74C3C','Find eligible deductions','మినహాయింపులు వెతకండి','कटौती खोजें'],['rep','📊','My Tax Reports','#8E44AD','View & Download Reports','రిపోర్టులు చూడండి','रिपोर्ट देखें'],['prof','👤','Profile','#5D6D7E','Manage your details','మీ వివరాలు','अपना विवरण'],['learn','📚','Learn Tax Basics','#F39C12','Get to know tax basics easily','పన్ను పాఠాలు సులభంగా','टैक्स की बुनियादी बातें']].map(([id,ic,t,c,a,b,d])=>h('button',{key:id,className:'hc',style:{background:c,gridColumn:id=='learn'?'1/-1':'auto'},onClick:()=>go(id)},h('i',null,ic),h('span',null,t,h('small',null,sub(a,b,d))),h('em',null,'›')))),
+h('button',{key:'ask',className:'ask',onClick:()=>setOp(true)},h('i',null,'🤖'),h('span',null,'Ask AI Tax Assistant',h('small',null,sub('Get instant answers to your tax queries','పన్ను సందేహాలకు వెంటనే సమాధానాలు','टैक्स सवालों के तुरंत जवाब'))),h('b',null,'AI'),h('em',null,'›')),
+h('footer',{key:'f'},['About','Contact','Privacy Policy'].map((x,n)=>h('button',{key:x,onClick:()=>setFt(ft==n?-1:n)},(n?' | ':'')+x)),ft>=0&&h('div',null,['A college project tax planner for FY 2025-26. Results are estimates.','Contact the project team.','Your tax details are saved only in this browser.'][ft]))]}
+if(pg=='learn'){
+const listen=(id,lines)=>{const v=window.speechSynthesis;
+if(!v||!window.SpeechSynthesisUtterance){setTst('This browser blocks audio. Open the page in Chrome or Safari.');return}
+v.cancel();if(spk==id){setSpk('');return}
+const all=VOICES.length?VOICES:v.getVoices(),find=c=>all.find(o=>o.lang.replace('_','-').toLowerCase().startsWith(c));
+let code={en:'en-in',te:'te-in',hi:'hi-in'}[lg],voice=find(code)||find(code.slice(0,2)),eng=lg=='en';
+if(!voice&&lg!='en'&&all.length){eng=true;code='en-in';voice=find(code)||find('en-us')||find('en');setTst('No voice for this language on this phone. Playing in English.')}else setTst('');
+const u=new SpeechSynthesisUtterance(lines.map(y=>{const t=y.replace(new RegExp(EM.source,'gu'),'').trim();return eng?t:tr(t)}).join('. '));
+u.lang=voice?voice.lang:code;if(voice)u.voice=voice;
+let started=false;u.onstart=()=>{started=true};u.onend=()=>setSpk('');
+u.onerror=e=>{setSpk('');if(e.error!='canceled'&&e.error!='interrupted')setTst('This browser blocks audio. Open the page in Chrome or Safari.')};
+window.__u=u;setSpk(id);v.speak(u);
+setTimeout(()=>{if(!started&&window.__u===u&&!v.speaking){setSpk('');setTst('This browser blocks audio. Open the page in Chrome or Safari.')}},3000)};
+const lbtn=(id,lines)=>h('button',{className:'pill lis','aria-pressed':spk==id,onClick:()=>listen(id,lines)},spk==id?'⏹ Stop':'🔊 Listen');
+const head=(t,lines)=>h('div',{className:'ct'},h('b',null,t),lines&&lbtn(t,[t,...lines]));
+const fin=(c,bg,...k)=>h('div',{className:'card fin',style:{borderTopColor:c,'--bg':bg}},...k);
+const sr=ag>0,free=['₹2.5 lakh','₹3 lakh','₹5 lakh'][ag],x=inc;
+const B=[[0,4e5,0],[4e5,8e5,5],[8e5,12e5,10],[12e5,16e5,15],[16e5,2e6,20],[2e6,24e5,25],[24e5,Infinity,30]].map(([l,u,q])=>({l,q,a:max(0,min(x,u)-l),u}));
+const sl7=B.reduce((t,z)=>t+z.a*z.q/100,0),after7=x<=12e5?0:min(sl7,x-12e5),col=['#94a3b8','#1ABC9C','#2E86DE','#8E44AD','#F39C12','#E74C3C','#5D6D7E'];
+const Q=['Do you pay house rent and get HRA?','Do you pay home loan interest?','Do your 80C and 80D investments exceed ₹1,50,000?'],yes=qz.filter(v=>v===true).length,done=qz.filter(v=>v!==undefined).length==3;
+const J={'TDS':['Tax Deducted at Source is tax cut before money reaches you.','It is adjusted against your final tax.'],'Cess':['Cess is an extra 4% charged on your income tax.','It funds health and education.'],'Form 16':['Form 16 is the salary TDS certificate from your employer.','From Tax Year 2026-27 it is called Form 130.'],'Rebate':['A rebate reduces the tax you owe.','In the New Regime it can make tax zero up to ₹12 lakh taxable income.'],'Marginal Relief':['It applies when income is slightly above ₹12 lakh.','Tax cannot exceed the amount earned above ₹12 lakh.']};
+body=[h('h2',{key:'t'},'📚 Learn Tax Basics'),
+fin('#2E86DE','#EAF4FF',head('⚖️ Old vs New',['New Regime: Standard Deduction ₹75,000, tax-free up to ₹12 lakh','Old Regime: Standard Deduction ₹50,000, tax-free up to ₹5 lakh, plus 80C, 80D and HRA']),h('div',{className:'vs'},[['New Regime','₹75k','₹12L','Fewer deductions','#2E86DE'],['Old Regime','₹50k','₹5L','+ 80C / 80D / HRA','#F39C12']].map(([n,sd,free,x,c])=>h('div',{key:n,style:{background:c}},h('b',null,n),h('big',null,sd),h('span',null,'Std. Deduction'),h('big',null,free),h('span',null,'Tax-free up to'),h('em',null,x)))),h('small',null,'Limits are taxable income.')),
+fin('#8E44AD','#F6EEFA',head('📊 Tax Slabs',['New Regime: 0-4L Nil, 4-8L 5%, 8-12L 10%, 12-16L 15%, 16-20L 20%, 20-24L 25%, above 24L 30%']),h('div',null,['Below 60','Senior 60–79','Super Senior 80+'].map((t,i)=>h('button',{key:t,className:'pill'+(ag==i?' on':''),onClick:()=>setAg(i)},t))),h('p',null,h('b',null,'Old Regime basic exemption: '),free)),
+h('div',{key:'dc'},head('🧾 Deductions (Old Regime)',[['80C','PPF, ELSS, LIC','₹1.5 lakh','#F39C12'],['80D','Health insurance',sr?'₹50,000':'₹25,000','#8E44AD'],[sr?'80TTB':'80TTA',sr?'Savings + FD interest':'Savings interest',sr?'₹50,000':'₹10,000','#1ABC9C'],['HRA','For rent payers','Based on rent','#E74C3C'],['Home Loan','Own house interest','₹2 lakh','#2E86DE']].map(([k,t,v])=>k+': '+t+', '+v)),h('div',{className:'car'},[['80C','PPF, ELSS, LIC','₹1.5 lakh','#F39C12'],['80D','Health insurance',sr?'₹50,000':'₹25,000','#8E44AD'],[sr?'80TTB':'80TTA',sr?'Savings + FD interest':'Savings interest',sr?'₹50,000':'₹10,000','#1ABC9C'],['HRA','For rent payers','Based on rent','#E74C3C'],['Home Loan','Own house interest','₹2 lakh','#2E86DE']].map(([k,t,v,c])=>h('div',{key:k,className:'mini',style:{background:c}},h('b',null,k),h('span',null,t),h('em',null,v)))),h('small',null,'Swipe to see more →')),
+fin('#1ABC9C','#E8F8F5',head('📈 Slab Visualizer'),h('p',null,'Move the slider to choose taxable income.'),h('div',{className:'amt'},R(x)),h('input',{type:'range',min:4e5,max:25e5,step:1e4,value:x,'aria-label':'Taxable income',onChange:e=>setInc(+e.target.value)}),h('div',{style:{display:'flex',height:22,borderRadius:8,overflow:'hidden'}},B.map((z,i)=>h('div',{key:i,style:{width:z.a/x*100+'%',background:col[i]}}))),B.filter(z=>z.a>0).map(z=>{const i=B.indexOf(z);return h('div',{key:i},h('span',{style:{color:col[i]}},'● '),z.q+'%: '+R(z.a)+' → '+R(z.a*z.q/100))}),h('p',null,h('b',null,'Tax with 4% cess: '),R(after7*1.04)),x<=12e5?h('div',{className:'bx okb'},'Rebate (Sec 87A / 156) makes this tax ₹0'):after7<sl7&&h('div',{className:'bx tipy'},'Marginal relief reduces your tax')),
+fin('#F39C12','#FEF5E7',head('❓ Which Regime Suits You?'),Q.map((q,i)=>h('div',{key:q},h('p',null,q),[true,false].map(v=>h('button',{key:''+v,className:'pill'+(qz[i]===v?' on':''),onClick:()=>{const n=[...qz];n[i]=v;setQz(n)}},v?'Yes':'No')))),done&&h('div',{className:'bx okb'},yes>=2?'Check the Old Regime. Your deductions may save tax.':'The New Regime is likely better for you.'),h('small',null,'This is a rough guide. Compare with your real numbers.'),h('button',{className:'btn',onClick:()=>go('calc')},'Try in Calculator →')),
+fin('#5D6D7E','#F2F4F7',head('💡 Tap a word to learn'),Object.keys(J).map(k=>h('button',{key:k,className:'pill',onClick:()=>setJg(k)},k))),
+jg&&h('div',{key:'jg',className:'mask',onClick:()=>setJg('')},h('div',{className:'modal',role:'dialog',onClick:e=>e.stopPropagation()},h('h3',null,jg),J[jg].map(t=>h('p',{key:t},t)),h('button',{className:'pill',onClick:()=>setJg('')},'Close'))),
+h('details',{key:'mb',className:'card'},h('summary',null,'More Basics'),head('📘 New Tax Law Terms (2026–27)',['Previous Year and Assessment Year → Tax Year', 'Section 80C → Section 123', 'Section 80D → Section 126', 'Section 80TTA and 80TTB → Section 153', 'Section 87A → Section 156', 'Section 115BAC → Section 202', 'Form 16 → Form 130']),['Previous Year and Assessment Year → Tax Year', 'Section 80C → Section 123', 'Section 80D → Section 126', 'Section 80TTA and 80TTB → Section 153', 'Section 87A → Section 156', 'Section 115BAC → Section 202', 'Form 16 → Form 130'].map(x=>h('p',{key:x},x)),h('small',null,'FY 2025-26 returns still use the old terms.'),head('💰 Types of Income',['Salary: monthly pay from a job', 'House property: rent income', 'Business: self-employed or shop profit', 'Capital gains: profit from selling land or shares (not calculated here)', 'Other: bank interest']),['Salary: monthly pay from a job', 'House property: rent income', 'Business: self-employed or shop profit', 'Capital gains: profit from selling land or shares (not calculated here)', 'Other: bank interest'].map(x=>h('p',{key:x},x))),
+tst&&h('div',{key:'ts',className:'toast',role:'status',onClick:()=>setTst('')},tst)]}
+if(pg=='calc')body=[h('h2',{key:'h',className:'ch'},'🧮 CALCULATE MY TAX'),h('div',{key:'s'},[6,10,15,20].map(n=>h('button',{key:n,className:'pill'+(d.sal==n*1e5?' on':''),onClick:()=>set('sal',n*1e5)},`₹${n} Lakh Salary`))),
+h('div',{key:'ty'},h('div',{className:'lbl'},'Select income type'),h('div',{style:{display:'flex',gap:6}},['💼 Salary','💰 Rent / Business','🏦 Interest'].map((x,i)=>h('button',{key:x,className:'card',style:ty==i?{flex:1,background:'#2E86DE',color:'#fff',fontWeight:800,border:'3px solid #000'}:{flex:1,fontWeight:400},onClick:()=>setTy(i)},x)))),
+card(h('div',{className:'lbl'},'Tax details'),ty==0&&num('sal','💰 Income (yearly salary)'),ty==1&&num('oth','💰 Other income (rent, business profit)'),ty==2&&num('int',d.age?'🏦 Savings + FD interest (80TTB, up to ₹50,000)':'🏦 Savings interest only (80TTA, up to ₹10,000)'),sel('👴 Age group',d.age,[[0,'Below 60'],[1,'Senior (60–79)'],[2,'Super senior (80+)']],v=>set('age',+v)),num('c','📄 Deductions: 80C'),num('d',d.age?'🏥 80D health insurance (limit ₹50,000)':'🏥 80D health insurance (limit ₹25,000)'),num('hra','🏠 HRA exempt amount (not total rent)'),h('button',{key:'hb',className:'pill',onClick:()=>setHm(true)},'Calculate HRA'),num('basic','Basic salary + DA (yearly)'),num('nps','Employer NPS (included in salary)'),num('tds','TDS already deducted'),num('loan','🏡 Deductions: home loan interest')),
+h('div',{key:'bd',id:'bd'}),box({background:'#2E86DE',color:'#fff'},h('div',null,'✨ EXPECTED TAX ('+best+' Regime)'),h('div',{style:{fontSize:36,fontWeight:800}},R(tax)),h('div',null,'Current tax: '+R(tax)),h('div',null,'After full 80C + 80D: '+R(after)),h('div',null,'🎉 Saved by better regime: ',h('b',{style:{color:'#FFE45C',fontSize:20,fontWeight:800}},R(diff))),h('div',{key:'ck'},h('b',null,'Documents to keep'),['Form 16','AIS / Form 26AS',best=='Old'&&d.c>0&&'80C investment receipts',best=='Old'&&d.d>0&&'80D medical policy receipts',best=='Old'&&d.hra>0&&'Rent receipts',best=='Old'&&d.hra>0&&d.rent>100000&&'Landlord PAN',best=='Old'&&d.loan>0&&'Home loan interest certificate',d.int>0&&'Bank interest certificate'].filter(Boolean).map(x=>h('div',{key:x},'✅ ',x))),h('div',null,'💰 Extra money you could keep: '+R(tax-after))),
+box({background:'var(--card)',color:'var(--tx)'},h('div',{className:'os'},'🎉 You Save '+R(diff)),h('div',{className:'od'},'Old Regime Tax: '+R(r.o)),h('div',{className:'og'},'New Regime Tax: '+R(r.n)),r.n==0&&r.nb>0&&h('p',{key:'why'},'🤔 Why is Tax ₹0 in New Regime? Because of ',h('b',null,'87A Rebate'),', Tax becomes ',h('b',null,'₹0'),'!'),h('p',null,'💡 AI Suggestion: ',best=='Old'?'Old Regime is cheaper. Keep proof of deductions.':after<r.n?'Full 80C and 80D would make Old Regime cheaper.':['Stay in ',h('b',{key:'nr'},'New Regime'),'. Do not invest only to save tax!'])),card(h('b',null,net>=0?'Net tax payable':'Refund due'),h('div',{className:'amt'},R(Math.abs(net))),net>=10000&&(d.age?h('p',null,'Seniors without business income need not pay advance tax.'):h('div',null,h('b',null,'Advance tax schedule'),[['15/06/'+Y,15],['15/09/'+Y,45],['15/12/'+Y,75],['15/03/'+(Y+1),100]].map(([t,q],i)=>{const[a,b,c]=t.split('/');return h('div',{key:t},t+' ('+q+'%): '+R(net*q/100),new Date(c,b-1,+a+1)<new Date()&&h('small',null,' ',h('span',null,'Date passed')))}),h('p',null,'Totals are cumulative. Missed instalments attract interest.')))),d.sal+d.oth>5e6&&card('⚠️ Above ₹50 lakh: surcharge relief is not included. Check with a tax expert.'),
+btn('💾 Save to My Reports','రిపోర్ట్ సేవ్ చేయండి',()=>{const x=[[new Date().toLocaleDateString('en-IN'),d.sal+d.oth+d.int,tax,best],...hist];setH(x);save('h',x);go('rep')})];
+if(pg=='comp'){const share=r.o+r.n?r.o/(r.o+r.n)*100:50,win=diff<1?'Both are equal':best+' Regime';body=[h('h2',{key:'h',className:'ch'},'⚖️ OLD VS NEW'),
+[['📜 Old Regime',r.o,r.oI,'ro'],['🆕 New Regime',r.n,r.nI,'rn']].map(([n,t,i,c])=>h('div',{key:n,className:'rg '+c},h('b',null,n),h('div',{className:'rv'},R(t)),h('div',null,'Taxable income '+R(i)))),
+h('div',{key:'ys',className:'ys'},diff<1?'🎉 Both regimes: same tax':`🎉 You Save ${R(diff)} in ${best} Regime`),
+r.n==0&&r.nI>0&&h('div',{key:'why',className:'yb'},'🤔 Why is Tax ₹0 in New Regime? Because of 87A Rebate, Tax becomes ₹0!'),
+card(h('table',{className:'zb'},h('tbody',null,h('tr',null,['Item','Old','New'].map(x=>h('th',{key:x},x))),[['Taxable income',R(r.oI),R(r.nI)],['Tax',R(r.o),R(r.n)]].map(a=>h('tr',{key:a[0]},a.map((c,i)=>h('td',{key:i},a[0]=='Tax'&&i?h('span',{className:(i==1?r.o>r.n:r.n>r.o)?'tr':'tg'},c):c)))))),h('div',{style:{display:'flex',gap:30,justifyContent:'center',alignItems:'flex-end',height:150,marginTop:12}},[['Old',r.o,'#F39C12'],['New',r.n,'#2E86DE']].map(([n,v,c])=>h('div',{key:n,style:{textAlign:'center'}},h('small',null,R(v)),h('div',{style:{width:60,height:v/max(r.o,r.n,1)*100,background:c,margin:'auto',borderRadius:6}}),n)))),
+card(h('table',{className:'zb'},h('tbody',null,h('tr',null,['Item','Old','New'].map(x=>h('th',{key:x},x))),['Standard deduction|₹50,000|₹75,000','80C, 80D, HRA|Yes|No','Employer NPS 80CCD(2)|Yes (10% of Basic + DA, govt 14%)|Yes (up to 14% of Basic + DA)','Nil|Up to ₹2.5L|Up to ₹4L','5%|₹2.5–5L|₹4–8L','10%|—|₹8–12L','15%|—|₹12–16L','20%|₹5–10L|₹16–20L','25%|—|₹20–24L','30%|Above ₹10L|Above ₹24L'].map(x=>h('tr',{key:x},x.split('|').map((c,i)=>h('td',{key:i},i?c:h('b',{style:c=='Nil'?{color:'#1ABC9C'}:null},c)))))))),h('p',{key:'cg'},'87A rebate does not apply to special-rate capital gains. Marginal relief applies just above ₹12,00,000.'),h('div',{key:'best',className:'bf'},'🏆 Best for You: '+(diff<1?'Both are equal':best+' Regime'))]}
+if(pg=='ded')body=[Head('Deduction finder','మినహాయింపులు'),d.c<L.c&&h('div',{key:'w',className:'bx warn'},`${R(L.c-d.c)} remaining in 80C`),h('div',{key:'ok',className:'bx okb'},`${best} Regime better, Tax ${R(tax)}`),h('div',{key:'tp',className:'bx tipy'},'Use PPF or ELSS only if you choose the Old Regime'),tracker(),[['NPS',['Extra ',amt(50000)],'80CCD(1B) • Retirement'],['HRA',['Entered ',amt(d.hra)],'Rent Receipt • Metro • Agreement'],['Education Loan',['80E'],'Full interest is deductible (Old Regime, up to 8 years)']].map(([n,v,t])=>card(h('div',{className:'hd'},n),h('div',null,v),h('div',{className:'n'},t)))];
+const move=n=>{const e=document.getElementById('sw');e.scrollBy({left:n*(e.firstChild.offsetWidth+10),behavior:'smooth'})};
+if(pg=='tips')body=[h('h2',{key:'h',className:'ch'},'💡 TAX SAVING TIPS'),h('p',{key:'n'},'💰 Save Tax with Best Tips! Maximum Saving in Old Regime at ',h('b',null,'30%'),' Slab!'),h('div',{key:'sw',id:'sw',className:'sw',onScroll:e=>setSl(Math.round(e.target.scrollLeft/(e.target.firstChild.offsetWidth+10)))},[['💰','80C','పెట్టుబడి పొదుపు','#F39C12',['PPF, LIC','ELSS (market risk)','Old regime'],'₹1,50,000','₹46,800'],
+['🏥','80D','ఆరోగ్య బీమా','#8E44AD',['Health insurance','₹50,000 for seniors','Old regime'],'₹25,000','₹7,800'],
+['🏠','HRA','ఇంటి అద్దె భత్యం','#E74C3C',['For rent payers','Keep rent receipts','Old regime'],'based on rent','depends on slab'],
+['📈','NPS','రిటైర్మెంట్ పొదుపు','#1ABC9C',['80CCD(1B)','Over and above 80C','Old regime'],'₹50,000','₹15,600'],
+['🏡','Home Loan','గృహ రుణ వడ్డీ','#2E86DE',['Own house','Bank certificate needed','Old regime'],'₹2,00,000','₹62,400'],
+['🎓','Education','విద్యా రుణ వడ్డీ','#1E8449',['Interest only','Up to 8 years','Old regime'],'all interest','depends on slab'],
+['🏦','80TTA','','#1ABC9C',['Savings account interest','Below 60 years','Old regime'],'₹10,000','₹3,120']].map(([i,k,te,c,f,ded,sv])=>{const pill={display:'inline-block',background:'#fff',color:'#111',borderRadius:20,padding:'5px 12px',margin:3,fontWeight:400};return h('div',{key:k,className:'card',style:{background:c,color:'#fff',border:0,textAlign:'center'}},h('h2',null,i+' '+k),f.map(x=>h('div',{key:x},'✅ '+x)),h('div',{style:/₹/.test(ded)?{fontWeight:800,fontSize:20,margin:8,color:'#fff'}:{margin:8}},'Deduct: '+ded),h('div',{style:/₹/.test(sv)?{...pill,background:'#FEF9E7',color:'#111',fontWeight:800}:{margin:8}},'Save up to: '+sv),h('div',{style:{fontSize:26,cursor:'pointer'},onClick:()=>go('calc')},'➡️'))})),h('div',{key:'d',style:{textAlign:'center'}},h('button',{className:'pill arr',style:{background:'#2E86DE',color:'#fff',border:0},'aria-label':'Previous',onClick:()=>move(-1)},'‹'),[0,1,2,3,4,5,6].map(i=>h('span',{key:i,style:{margin:4,color:'var(--nv)',opacity:i==sl?1:.3}},'●')),h('button',{className:'pill arr',style:{background:'#2E86DE',color:'#fff',border:0},'aria-label':'Next',onClick:()=>move(1)},'›'))];
+const mic=()=>{const M=window.SpeechRecognition||window.webkitSpeechRecognition,no=()=>setQ('Mic not available. Please type.');if(!M)return no();try{const m=new M();m.lang=lg=='te'?'te-IN':lg=='hi'?'hi-IN':'en-IN';m.onresult=e=>setQ(e.results[0][0].transcript);m.onerror=no;m.start()}catch(e){no()}};
+const local=t=>/87a/i.test(t)?(r.n==0&&r.nb>0?`Your New Regime slab tax ${R(r.nb)} is cancelled by the 87A rebate.`:`Your New Regime tax is ${R(r.n)}. The 87A rebate covers taxable income up to ₹12,00,000.`):/reduce|save/i.test(t)?`Unused limits: 80C ${R(max(0,L.c-d.c))}, 80D ${R(max(0,L.d-d.d))}. They help only in the Old Regime.`:`Old Regime tax ${R(r.o)}, New Regime tax ${R(r.n)}. ${best} is better by ${R(diff)}.`;
+const send=async t=>{t=t.trim();if(!t||busy)return;setQ('');setBz(true);const add=a=>setM(x=>[...x,[t,[a,'']]]);try{const ai=window.claude&&await window.claude.use('sample');if(!ai)throw 0;const res=await ai(`You are a tax helper for Indian taxpayers. Reply in ${lg=='te'?'Telugu':lg=='hi'?'Hindi':'English'}, plain text, under 80 words. Use these app figures, do not recalculate: FY ${fy}; income ${R(d.sal+d.oth+d.int)}; age group ${['below 60','60-79','80+'][d.age]}; Old regime tax ${R(r.o)}; New regime tax ${R(r.n)}; unused 80C ${R(max(0,L.c-d.c))}; unused 80D ${R(max(0,L.d-d.d))}. 80C and 80D work only in the Old regime. Question: ${t}`,{cache:false});add(res.text)}catch(e){add(local(t)+' (Offline answer)')}setBz(false)};
+const chat=[h('small',{key:'pv'},'Your income, age group and tax figures are sent to Claude AI to answer.'),msg.map(([u,[x]],i)=>h('div',{key:i,className:'card'},h('b',null,u),h('div',null,x))),busy&&h('p',{key:'bz'},'Thinking...'),['How can I reduce my tax further?','Explain my 87A rebate','Old vs New breakdown'].map(k=>h('button',{key:k,className:'pill',onClick:()=>send(k)},k)),h('div',{key:'row',style:{display:'flex',gap:6,marginTop:8}},h('input',{placeholder:'Type your question',value:q,onChange:e=>setQ(e.target.value),onKeyDown:e=>e.key=='Enter'&&send(q)}),h('button',{className:'pill',onClick:()=>send(q)},'Send'))];
+if(pg=='login')body=[card(field('name','Name','text'),field('email','Email','email'),field('mobile','Mobile','tel'),field('pw','Password (demo only, not saved)','password'),btn('Continue','కొనసాగించండి',()=>{if(!f.name)return;const{pw,...u}=f;setU(u);save('u',u);go('home')}))];
+const avatar=h('div',{key:'av',style:{textAlign:'center'}},
+  h('div',{style:{width:90,height:90,margin:'auto',borderRadius:'50%',overflow:'hidden',background:'#EAF2FF',border:'2px solid #2E86DE',color:'#2E86DE',fontSize:36,fontWeight:800,display:'flex',alignItems:'center',justifyContent:'center'}},
+    (f.name||'').trim()?Array.from(f.name.trim())[0].toUpperCase():h('svg',{width:48,height:48,viewBox:'0 0 24 24',fill:'#1b4f8a','aria-label':'Person'},h('circle',{cx:12,cy:8,r:4.5}),h('path',{d:'M3 22c0-5 4-8 9-8s9 3 9 8z'}))));
+if(pg=='prof')body=[Head('Profile','ప్రొఫైల్'),!user&&btn('Login / Signup','లాగిన్',()=>go('login')),card(avatar,field('name','👤 Name','text'),field('mobile','📱 Mobile','tel'),sel('📍 District',f.dist||'',[['',lg=='te'?'జిల్లా ఎంచుకోండి':lg=='hi'?'ज़िला चुनें':'Select District'],'Guntur','Krishna','Visakhapatnam','Kurnool','Hyderabad','Warangal','Other'],v=>setF({...f,dist:v})),h('label',{key:'inc'},'💰 Annual income',h('input',{className:'inc',inputMode:'numeric',value:(f.inc??d.sal)!==''?R(+(f.inc??d.sal)):'',onChange:e=>setF({...f,inc:e.target.value.replace(/\D/g,'')})})),sel('💼 Primary income source',f.src||'Salary',['Salary','Business','House Property','Other'],v=>setF({...f,src:v})),sel('🌐 Preferred language',lg,[['en','English'],['te','తెలుగు'],['hi','हिंदी']],setL),btn('Save Profile','సేవ్',()=>{const{pw,...u}=f;setU(u);save('u',u)}),btn('Logout','లాగ్ అవుట్',()=>{setU(null);setF({});save('u',null);go('login')},{background:'transparent',color:'#E74C3C'}))];
+if(pg=='rep'){const score=Math.round((min(d.c,L.c)+min(d.d,L.d))/(L.c+L.d)*100);body=[Head('My tax reports','నా రిపోర్టులు'),box({background:'var(--card)',color:'var(--tx)'},summary,why),h('div',{key:'sv',className:'saveb'},'You Save '+R(diff)),h('div',{key:'ok',className:'bx okb'},`${best} Regime better, Tax ${R(tax)}`),h('div',{className:'grid',key:'g'},[['Expected tax',R(tax)],['Saved',R(diff)],['Deduction score',score+'/100'],['Risk index',d.sal+d.oth>5e6?'Check':'Low']].map(([a,b],i)=>h('div',{key:a,className:'card',style:{borderTop:'6px solid '+['#2E86DE','#F39C12','#8E44AD','#1ABC9C'][i]}},a,(a=='Deduction score'||a=='Risk index')&&h('button',{className:'pill','aria-label':'Info',onClick:()=>setTip(tip==a?'':a)},'ⓘ'),tip==a&&h('p',null,a=='Risk index'?'Low if salary + other income is up to ₹50,00,000, otherwise Check. It is a simple flag, not an audit risk score.':'(80C used + 80D used) ÷ (80C limit + 80D limit) × 100.'),h('h3',{className:b=='₹0'&&a=='Expected tax'?'zero':''},b)))),
+card(hist.length?h('table',{className:'zb'},h('tbody',null,h('tr',null,['Date','Income','Regime','Tax',''].map(x=>h('th',{key:x},x))),hist.map((x,i)=>h('tr',{key:i},h('td',null,x[0]),h('td',null,R(x[1])),h('td',null,h('span',{style:{background:x[3]=='Old'?'#FFF3E0':x[3]=='New'?'#E3F2FD':'#eee',color:'var(--tx)',borderRadius:12,padding:'2px 8px'}},x[3]||'—')),h('td',null,R(x[2])),h('td',null,h('button',{onClick:()=>{const y=hist.filter((_,j)=>j!=i);setH(y);save('h',y)}},'🗑️')))))):'No reports yet. Calculate and save one.'),
+btn('🔊 Listen to Summary','వినండి',()=>window.speechSynthesis?.speak(Object.assign(new SpeechSynthesisUtterance(tr(summary)),{lang:lg+'-IN'})),{background:'#111'}),btn('Download PDF Report','',pdf),note&&h('p',{key:'nt'},note)]}
+return h('div',{className:'app'+(dark?' dark':'')},h('header',null,h('b',{onClick:()=>go('home')},'₹ Tax Saving'),[['en','EN'],['te','తెలుగు'],['hi','हिंदी']].map(([k,t])=>h('button',{key:k,className:'pill'+(lg==k?' on':''),onClick:()=>setL(k)},t)),h('button',{className:'pill','aria-label':'Dark mode',onClick:()=>setD(!dark)},dark?'☀️':'🌙'),h('button',{className:'pill','aria-label':'Menu',onClick:()=>setMn(!mn)},'☰'),mn&&h('nav',null,[['home','Home'],['calc','Calculate My Tax'],['tips','Tax Saving Tips'],['ded','Deduction Finder'],['comp','Old vs New'],['rep','My Tax Reports'],['learn','Learn Tax Basics'],['prof','Profile']].map(([k,t])=>h('button',{key:k,className:'mi',onClick:()=>{setMn(false);setOp(false);go(k)}},t)))),h('main',{className:pg=='home'?'':'in p-'+pg},pg!='home'&&h('button',{className:'pill',onClick:()=>go('home')},'← Home'),['home','calc','comp','tips','ded','rep','learn'].includes(pg)&&h('div',{key:'fy',className:'fy'},h('div',null,pg=='calc'?'📅 Select Financial Year:':fy=='2025-26'?'📅 Financial Year: FY 2025-26 (AY 2026-27) - ITR Filing Year':'📅 Financial Year: FY 2026-27 - Current Year'),(pg=='home'||pg=='calc')&&h('select',{value:fy,'aria-label':'Financial year',onChange:e=>setFy(e.target.value)},h('option',{value:'2025-26'},pg=='calc'?'FY 2025-26 (AY 2026-27)':'FY 2025-26 (AY 2026-27)'),h('option',{value:'2026-27'},pg=='calc'?'FY 2026-27 (AY 2027-28)':'FY 2026-27 (AY 2027-28)')),[['Regular due date, ITR-1/2:','31/07/',1],['Non-audit ITR-3/4:','31/08/',1],['Belated return:','31/12/',1],['Revised return:','31/03/',2]].map(([a,b,n])=>h('small',{key:a},a,' ',b+(+fy.slice(0,4)+n))),h('small',null,'Filing after the regular due date generally loses the option to choose the Old Regime.')),body),pg=='calc'&&h('div',{className:'sticky'},h('span',null,'Old Regime Tax: '+R(r.o)),h('span',null,'New Regime Tax: '+R(r.n)),h('b',null,'You Save '+R(diff)),h('button',{className:'pill',onClick:()=>document.getElementById('bd').scrollIntoView({behavior:'smooth'})},'View breakdown')),hm&&h('div',{className:'mask'},h('div',{className:'modal',role:'dialog','aria-label':'HRA'},h('h3',null,'Calculate HRA'),[['b','Basic salary (yearly)'],['da','DA (yearly)'],['hr','HRA received (yearly)'],['rent','Annual rent paid']].map(([k,t])=>h('label',{key:k},t,h('input',{inputMode:'numeric',value:hv[k]?hv[k].toLocaleString('en-IN'):'',onChange:e=>setHv({...hv,[k]:+e.target.value.replace(/\D/g,'')})}))),h('label',null,h('input',{type:'checkbox',style:{width:'auto'},checked:!!hv.m,onChange:e=>setHv({...hv,m:e.target.checked})}),' ','Metro city'),h('small',null,fy=='2025-26'?'Delhi, Mumbai, Kolkata, Chennai':'Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune, Ahmedabad'),h('div',{className:'amt'},R(ex)),btn('Use this amount','',()=>{const x={...d,hra:Math.round(ex),rent:hv.rent||0,basic:(hv.b||0)+(hv.da||0)};setData(x);save('d',x);setHm(false)}),h('button',{className:'pill',onClick:()=>setHm(false)},'Close'))),op&&h('div',{className:'pop'},h('b',null,'🤖 Talk with AI '),h('button',{className:'pill',onClick:()=>setOp(false)},'Close'),h('div',null,'AI answers can be wrong. Check before filing.'),chat))}
+ReactDOM.createRoot(document.getElementById('r')).render(h(App));
 </script>
-</body>
-</html>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyDLhAJNQBLNlglCyvj6nNs06rccQtzgAek",
+  authDomain: "tax-saving-assistant.firebaseapp.com",
+  projectId: "tax-saving-assistant",
+  storageBucket: "tax-saving-assistant.firebasestorage.app",
+  messagingSenderId: "908606161497",
+  appId: "1:908606161497:web:0d2fc28c616bc20e62e748"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+window.db = db;
+console.log("Firebase Connected ✅");
+</script>
+<script>
+setTimeout(() => {
+  const app = document.querySelector('.app');
+  if (app) {
+    app.style.maxWidth = '1200px';
+    app.style.width = '100%';
+    app.style.margin = '0 auto';
+    app.style.padding = '24px';
+  }
+  document.querySelectorAll('.card, .grid, main').forEach(el => {
+    el.style.maxWidth = '100%';
+  });
+}, 500);
+setInterval(() => {
+  const app = document.querySelector('.app');
+  if (app && app.style.maxWidth !== '1200px') {
+    app.style.maxWidth = '1200px';
+    app.style.width = '100%';
+  }
+}, 1000);
+</script>
+<script>
+// --- BACKEND CONNECTION ---
+const TAX_API = "http://127.0.0.1:8000";
+
+async function checkBackend() {
+  try {
+    const res = await fetch(TAX_API + "/api/health");
+    const data = await res.json();
+    console.log("Backend Connected:", data);
+    return true;
+  } catch (e) {
+    console.log("Backend NOT running - Start backend first!");
+    return false;
+  }
+}
+
+async function sendTaxToBackend(taxData) {
+  try {
+    const res = await fetch(TAX_API + "/api/calculate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(taxData)
+    });
+    const result = await res.json();
+    console.log("Backend Result:", result);
+    return result;
+  } catch (e) {
+    console.log("Backend Error:", e);
+    return null;
+  }
+}
+
+// Auto check on load
+checkBackend();
+window.sendTaxToBackend = sendTaxToBackend;
+window.TAX_API = TAX_API;
+</script>
+<script>
+// --- FULL BACKEND CALCULATION HOOK ---
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (!btn.textContent.includes('Calculate')) return;
+
+  // Read inputs from page
+  const inputs = [...document.querySelectorAll('input')].map(i => i.value);
+  console.log("Sending to Backend:", inputs);
+
+  const payload = { salary: Number(inputs[0]) || 0, inputs: inputs };
+  const result = await window.sendTaxToBackend(payload);
+  console.log("Backend Calculation Result:", result);
+  alert("Backend ki data pampincha! Console lo result chudu - F12");
+});
+</script>
+</body></html>
