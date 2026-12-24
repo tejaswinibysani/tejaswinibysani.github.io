@@ -4,7 +4,7 @@ Old Regime vs New Regime tax calculation project.
 
 ## Team Members
 - Tejaswini Bysani
-- Usha Pondaluru
+- Usha Pondaluru (contributor)
 - Syed Sana
 - Sai Sukumar
 
